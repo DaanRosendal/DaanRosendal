@@ -1,5 +1,5 @@
 ---
-title: EPFL Hackathon Winner
+title: Won EPFL Hackathon
 track: compete
 when: "December 2023"
 stat: "Built in 24 hours in Lausanne"
