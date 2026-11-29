@@ -1,5 +1,5 @@
 ---
-title: EPFL LauzHack Swisscom Challenge Winner
+title: EPFL Hackathon Winner
 track: compete
 when: "December 2023"
 stat: "Built in 24 hours in Lausanne"
