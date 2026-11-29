@@ -153,7 +153,7 @@ export const experiences: TimelineItem[] = [
     dates: 'Feb 2020 - Jul 2020',
     location: 'Zwolle, The Netherlands',
     locationShort: 'Zwolle, NL',
-    logo: '/logos/deltion-2026.png',
+    logo: '/logos/deltion-2026.webp',
     earlier: true,
     description: 'Educational institution with over 20,000 students',
     bullets: [

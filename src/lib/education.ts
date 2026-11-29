@@ -58,7 +58,7 @@ export const education: TimelineItem[] = [
     datesShort: '2018 - 2020',
     location: 'Zwolle, The Netherlands',
     locationShort: 'Zwolle, NL',
-    logo: '/logos/deltion-2026.png',
+    logo: '/logos/deltion-2026.webp',
     description: 'Top 1% of 200 students (Cum Laude/With Honours)',
     bullets: [
       'Relevant courses: Object-Oriented Programming, Front-End & Back-End Technologies, Database Design',
