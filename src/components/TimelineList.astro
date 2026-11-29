@@ -616,29 +616,41 @@ const firstEarlier = items.findIndex((item) => item.earlier);
     sectionOpeners.set(section, open);
   });
 
-  /** Fonts and images can still shift the layout above after the first scroll, so align once more when
-   *  the page has settled, unless the visitor has already started to scroll. */
-  function keepAtTop(el: HTMLElement | undefined) {
-    if (!el) return;
+  /** Scrolls so the middle of the roles is in the middle of the window, or, when the label and the roles are
+   *  taller than the window, so the label is at its top (with a gap). */
+  function centreGroup(items: HTMLElement[], anchor: HTMLElement | undefined, behavior: ScrollBehavior) {
+    const last = items[items.length - 1];
+    if (!anchor || !last) return;
+    const gap = 24;
+    const labelTop = anchor.getBoundingClientRect().top;
+    const bottom = last.getBoundingClientRect().bottom;
+    const middle = (items[0].getBoundingClientRect().top + bottom) / 2;
+    const fits = bottom - labelTop < window.innerHeight - 2 * gap;
+    const target = fits ? middle - window.innerHeight / 2 : labelTop - gap;
+    window.scrollTo({ top: window.scrollY + target, behavior });
+  }
+
+  /** Runs once fonts and images have settled the layout above, so the scroll lands where it should.
+   *  Skipped when the visitor has started to scroll by then. */
+  function whenSettled(run: () => void) {
     let moved = false;
     const stop = () => { moved = true; };
     ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((type) =>
       window.addEventListener(type, stop, { once: true, passive: true }),
     );
-    const recentre = async () => {
+    const go = async () => {
       try { await document.fonts?.ready; } catch { /* fonts API unavailable */ }
-      if (moved) return;
-      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      if (Math.abs(el.getBoundingClientRect().top - margin) > 40) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      if (!moved) run();
     };
-    if (document.readyState === 'complete') void recentre();
-    else window.addEventListener('load', () => void recentre(), { once: true });
+    if (document.readyState === 'complete') void go();
+    else window.addEventListener('load', () => void go(), { once: true });
   }
 
-  // Visiting `#<section id>` (the resume links here) opens the hidden roles, scrolls the
-  // "Not on the resume" label to the top of the window, labels the first role left off the resume and lets each of them pulse once in turn, then settle into
-  // a quiet highlight that stays until "view less". On the first load the
-  // roles open at once and the scroll is instant, so the browser's own jump and ours read as one move.
+  // Visiting `#<section id>` (the resume links here) opens the hidden roles, glides to them so the
+  // "Not on the resume" label and the roles below it sit in the middle of the window, and lets each role pulse
+  // once in turn, then settle into a quiet highlight that stays until "view less". On the first load the roles
+  // are open from the first paint and the glide starts from the browser's own jump to the section, once the
+  // page has settled. With reduced motion the scroll is instant.
   function revealEarlier(initial: boolean) {
     const id = location.hash.slice(1);
     if (!id) return;
@@ -651,18 +663,20 @@ const firstEarlier = items.findIndex((item) => item.earlier);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     section.dataset.ready = ''; // hands the open state over from the CSS below to the script
-    // The label when it shows, else the first of the roles, goes to the top of the window (its scroll-margin-top keeps a gap).
     const anchor = section.querySelector<HTMLElement>('[data-earlier-divider][data-show]') ?? items[0];
     open(() => {
-      anchor?.scrollIntoView({ behavior: initial || reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      if (initial) keepAtTop(anchor);
-      clearEarlier(section);
-      items.forEach((item, i) => {
-        const delay = 350 + i * 180;
-        item.style.setProperty('--earlier-delay', `${delay}ms`);
-        void item.offsetWidth; // restart the animation if the link is visited again
-        item.classList.add('earlier-glow');
-      });
+      const reveal = () => {
+        centreGroup(items, anchor, reduceMotion ? 'auto' : 'smooth');
+        clearEarlier(section);
+        items.forEach((item, i) => {
+          const delay = 350 + i * 180;
+          item.style.setProperty('--earlier-delay', `${delay}ms`);
+          void item.offsetWidth; // restart the animation if the link is visited again
+          item.classList.add('earlier-glow');
+        });
+      };
+      if (initial) whenSettled(reveal);
+      else reveal();
     }, initial);
   }
 
