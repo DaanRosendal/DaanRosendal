@@ -16,10 +16,11 @@ const MAX_CHARS = { user: 800, assistant: 4000 };
 const MAX_ANSWER_TOKENS = 700;
 
 // Models change often, so the choice lives here. Neuron prices are per million tokens (input, output).
+// Both models think before they answer unless told not to (the thinking is not shown and would use up the answer's token limit).
 // The next model is tried whenever the one before it fails, except when the day's allowance is used up (all models share it).
 const MODELS = [
   { id: '@cf/google/gemma-4-26b-a4b-it', input: 9091, output: 27273, extra: { chat_template_kwargs: { enable_thinking: false } } },
-  { id: '@cf/zai-org/glm-4.7-flash', input: 5500, output: 36400, extra: {} },
+  { id: '@cf/zai-org/glm-4.7-flash', input: 5500, output: 36400, extra: { chat_template_kwargs: { enable_thinking: false } } },
 ] as const;
 
 // The gate holds back this many neurons per request: prompt tokens (3 characters each, on the high side) at the
