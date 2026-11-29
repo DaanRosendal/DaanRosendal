@@ -616,9 +616,9 @@ const firstEarlier = items.findIndex((item) => item.earlier);
     sectionOpeners.set(section, open);
   });
 
-  /** Fonts and images can still shift the layout above after the first scroll, so centre once more when
+  /** Fonts and images can still shift the layout above after the first scroll, so align once more when
    *  the page has settled, unless the visitor has already started to scroll. */
-  function keepCentred(el: HTMLElement | undefined) {
+  function keepAtTop(el: HTMLElement | undefined) {
     if (!el) return;
     let moved = false;
     const stop = () => { moved = true; };
@@ -628,15 +628,15 @@ const firstEarlier = items.findIndex((item) => item.earlier);
     const recentre = async () => {
       try { await document.fonts?.ready; } catch { /* fonts API unavailable */ }
       if (moved) return;
-      const r = el.getBoundingClientRect();
-      if (Math.abs(r.top + r.height / 2 - window.innerHeight / 2) > 40) el.scrollIntoView({ behavior: 'auto', block: 'center' });
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - margin) > 40) el.scrollIntoView({ behavior: 'auto', block: 'start' });
     };
     if (document.readyState === 'complete') void recentre();
     else window.addEventListener('load', () => void recentre(), { once: true });
   }
 
-  // Visiting `#<section id>` (the resume links here) opens the hidden roles, scrolls to the
-  // first role left off the resume, labels it and lets each of them pulse once in turn, then settle into
+  // Visiting `#<section id>` (the resume links here) opens the hidden roles, scrolls the
+  // "Not on the resume" label to the top of the window, labels the first role left off the resume and lets each of them pulse once in turn, then settle into
   // a quiet highlight that stays until "view less". On the first load the
   // roles open at once and the scroll is instant, so the browser's own jump and ours read as one move.
   function revealEarlier(initial: boolean) {
@@ -651,9 +651,11 @@ const firstEarlier = items.findIndex((item) => item.earlier);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     section.dataset.ready = ''; // hands the open state over from the CSS below to the script
+    // The label when it shows, else the first of the roles, goes to the top of the window (its scroll-margin-top keeps a gap).
+    const anchor = section.querySelector<HTMLElement>('[data-earlier-divider][data-show]') ?? items[0];
     open(() => {
-      items[0]?.scrollIntoView({ behavior: initial || reduceMotion ? 'auto' : 'smooth', block: 'center' });
-      if (initial) keepCentred(items[0]);
+      anchor?.scrollIntoView({ behavior: initial || reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      if (initial) keepAtTop(anchor);
       clearEarlier(section);
       items.forEach((item, i) => {
         const delay = 350 + i * 180;
