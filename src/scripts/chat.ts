@@ -157,7 +157,7 @@ function renderer(target: HTMLElement) {
       }
       await katexMath(katex)(box, tex, info);
     },
-    isInternalPath: (path) => pages.has(path.split(/[?#]/)[0]),
+    isPathAllowed: (path) => pages.has(path.split(/[?#]/)[0]),
     onLinkClick: (href, event) => {
       if (!href.startsWith('/') || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
       go(href);
