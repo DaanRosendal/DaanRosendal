@@ -19,6 +19,8 @@ export interface Result {
 }
 
 const TIMEOUT_MS = 30_000;
+// A model hangs now and then and is fine minutes later, so a failure is tried once more after this pause before it counts.
+const RETRY_MS = 10_000;
 
 const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const name = (id: string) => id.split('/').pop() ?? id;
@@ -78,7 +80,15 @@ export async function runProbe(env: Env, models: readonly Model[], read: Read) {
     if (env.DRY_RUN === '1' || !env.AI) return;
     // One after the other, so the probe never takes more than a sliver of the daily allowance at once.
     const results: Result[] = [];
-    for (const model of models) results.push(await probeOne(env, model, read));
+    for (const model of models) {
+      let result = await probeOne(env, model, read);
+      if (!result.ok) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+        result = await probeOne(env, model, read);
+        if (!result.ok) result.problem = `${result.problem}, also on a retry`;
+      }
+      results.push(result);
+    }
     console.log(JSON.stringify({ outcome: 'probe', results: results.map(({ id, ok, ms, problem }) => ({ id, ok, ms, problem })) }));
     const alert = describeProbe(results);
     if (alert) {
