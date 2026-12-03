@@ -138,8 +138,9 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
     view-transition-name: chat;
   }
 
-  /* The dock's box, shared by the window and the water's clip (chat.css). --s-r, --s-b, --s-w and --s-h are the visitor's
-     saved distance from the right and bottom edge and size in px (set by the head script in Layout and by dock.ts). They
+  /* The dock's box, shared by the window and the water's clip (chat.css). --s-r (or --s-l), --s-b (or --s-t), --s-w and --s-h
+     are the visitor's saved distance from the right (left) and bottom (top) edge and size in px (set by the head script in
+     Layout and by dock.ts). A distance from the left or the top is turned into one from the right or the bottom here. They
      are only clamped here, never rewritten: a window shrunk and enlarged again returns to the saved place. Without a saved
      size the dock is as tall as the window allows (see --dock-h-auto), so a tall window gets a taller chat. */
   html {
@@ -148,8 +149,8 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
     --dock-h-auto: clamp(26rem, 86dvh, 60rem);
     --dock-w: min(max(var(--s-w, clamp(21rem, 30vw, 23rem)), 21rem), 100% - 1rem);
     --dock-h: min(max(var(--s-h, var(--dock-h-auto)), 20rem), 100dvh - 1rem);
-    --dock-r: clamp(0.5rem, var(--s-r, 1rem), calc(100% - var(--dock-w) - 0.5rem));
-    --dock-b: clamp(0.5rem, var(--s-b, 1rem), calc(100dvh - var(--dock-h) - 0.5rem));
+    --dock-r: clamp(0.5rem, var(--s-r, calc(100% - var(--dock-w) - var(--s-l, 100% - var(--dock-w) - 1rem))), calc(100% - var(--dock-w) - 0.5rem));
+    --dock-b: clamp(0.5rem, var(--s-b, calc(100dvh - var(--dock-h) - var(--s-t, 100dvh - var(--dock-h) - 1rem))), calc(100dvh - var(--dock-h) - 0.5rem));
   }
 
   @media (min-width: 72rem) {
@@ -162,8 +163,9 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
      so on a wide screen the dock would sit over its right edge. While the dock is open the column keeps to the space left of
      the dock (a 1rem gap between its text and the dock, counted from the padding): it slides left by the overlap, and when it cannot slide any further (its side margin is used up)
      it gets narrower, down to 42.5rem, where the site's own 3-column layout starts (680px of window plus the 1.5rem padding).
-     Below that the rest overlaps, as before (the dock can be moved and resized). A dock moved to the left half of the window
-     leaves the column alone (the clamp in --reserved is 0 there). margin-left and max-width ease with the dock. */
+     Below that the rest overlaps, as before (the dock can be moved and resized). A dock dropped in the left half of the window
+     is saved from the left edge and gets the same on the left (the next rule). While the dock is dragged or resized the column
+     holds still (dock.ts), and margin-left and max-width ease to the new room once it is dropped. */
   .chat-page {
     max-width: 48rem;
     margin-left: max(0px, calc((100% - 48rem) / 2));
@@ -183,6 +185,17 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
     --free: calc(100% - var(--reserved));
     max-width: max(42.5rem, min(48rem, var(--free)));
     margin-left: min(max(0px, calc((100% - 48rem) / 2)), max(0px, calc(var(--free) - 48rem)));
+  }
+  /* The same on the left, for a dock saved from the left edge (dock.ts sets data-dock-side): the column moves right by the
+     overlap, then gets narrower. The clamp is 0 when the dock's middle is in the right half after all (a resized window). */
+  html[data-chat='dock'][data-dock-side='left'] .chat-page {
+    --reserved: min(
+      calc(100% - var(--dock-r) - 0.5rem),
+      clamp(0px, (var(--dock-r) + var(--dock-w) / 2 - 50%) * 10000, 100000px)
+    );
+    --width: max(42.5rem, min(48rem, var(--free)));
+    max-width: var(--width);
+    margin-left: max(max(0px, calc((100% - 48rem) / 2)), min(var(--reserved), calc(100% - var(--width))));
   }
 
   .chat,

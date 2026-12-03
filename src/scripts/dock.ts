@@ -1,11 +1,13 @@
 // Moving and resizing the minimised chat (the dock). Loaded with chat.ts, so it never costs a page that does not use the chat.
-// The geometry is the distance from the right and bottom edge plus the size, in px, kept in localStorage ('chat:dock') and
-// applied as --s-r, --s-b, --s-w and --s-h on <html> (also by the head script in Layout.astro before the first paint).
+// The geometry is the size plus the distance from the nearest side and the nearest of top and bottom, in px: r or l, b or t,
+// w and h. It is kept in localStorage ('chat:dock') and applied as --s-r/-l/-b/-t/-w/-h on <html>, with data-dock-side="left"
+// when it keeps to the left (also by the head script in Layout.astro before the first paint). A dock dropped in the left half
+// stays at its distance from the left edge when the window is resized, and the page makes room on that side.
 // CSS (ChatHost.astro) clamps those values to the window, so nothing here reacts to a window resize. Only a gesture writes them.
 import { startDrag } from './drag';
 
 const KEY = 'chat:dock';
-const KEYS = ['r', 'b', 'w', 'h'] as const;
+const KEYS = ['r', 'l', 'b', 't', 'w', 'h'] as const;
 type Key = (typeof KEYS)[number];
 type Geo = Partial<Record<Key, number>>;
 type Edge = 'n' | 's' | 'w' | 'e' | 'nw' | 'ne' | 'sw' | 'se';
@@ -38,9 +40,38 @@ function paint(geo: Geo) {
     }
   }
   root.toggleAttribute('data-dock-custom', custom);
+  if (geo.l !== undefined) root.dataset.dockSide = 'left';
+  else delete root.dataset.dockSide;
+}
+
+/** The place to save for a dock at distance r from the right and b from the bottom: from the nearest side and the nearest of
+ *  top and bottom. The default distance from the right and the bottom is left out, so a dock there keeps following the default. */
+function anchored(next: { r: number; b: number; w: number; h: number }, width: number, height: number, unit: number): Geo {
+  const geo: Geo = {};
+  if (next.r + next.w / 2 > width / 2) geo.l = Math.round(width - next.r - next.w);
+  else if (Math.round(next.r) !== Math.round(unit)) geo.r = Math.round(next.r);
+  if (next.b + next.h / 2 > height / 2) geo.t = Math.round(height - next.b - next.h);
+  else if (Math.round(next.b) !== Math.round(unit)) geo.b = Math.round(next.b);
+  return geo;
+}
+
+/** While a gesture runs, the page column holds still (it would otherwise slide and jump under the pointer), and once the dock
+ *  is dropped it eases to make room at the new place. */
+function freezePage(frozen: boolean) {
+  const page = document.querySelector<HTMLElement>('.chat-page');
+  if (!page) return;
+  if (frozen) {
+    const rect = page.getBoundingClientRect();
+    page.style.marginLeft = `${rect.left}px`;
+    page.style.maxWidth = `${rect.width}px`;
+  } else {
+    page.style.removeProperty('margin-left');
+    page.style.removeProperty('max-width');
+  }
 }
 
 function write(geo: Geo) {
+  for (const key of KEYS) if (geo[key] === undefined) delete geo[key];
   try {
     if (Object.keys(geo).length) localStorage.setItem(KEY, JSON.stringify(geo));
     else localStorage.removeItem(KEY);
@@ -92,9 +123,11 @@ export function attachDock(panel: HTMLElement, resized: () => void) {
     let moved = false;
     let frame = 0;
 
+    // During the gesture the dock is placed from the right and the bottom; the saved place is worked out when it is dropped.
+    const saved = read();
     const show = () => {
       frame = 0;
-      paint(kind === 'move' ? { ...read(), r: next.r, b: next.b } : next);
+      paint(kind === 'move' ? { w: saved.w, h: saved.h, r: next.r, b: next.b } : next);
     };
 
     const started = startDrag(target, event, {
@@ -102,6 +135,7 @@ export function attachDock(panel: HTMLElement, resized: () => void) {
         if (!moved) {
           if (Math.hypot(dx, dy) < threshold) return;
           moved = true;
+          freezePage(true);
           root.classList.add('chat-dragging');
           root.style.setProperty('--drag-cursor', CURSORS[kind]);
           // The edges that move, one letter each ("n e"), so the stylesheet can light them.
@@ -110,9 +144,11 @@ export function attachDock(panel: HTMLElement, resized: () => void) {
         if (kind === 'move') {
           next.r = clamp(from.r - dx, margin, width - from.w - margin);
           next.b = clamp(from.b - dy, margin, height - from.h - margin);
-          // A light pull to the default corner, so it is easy to find again.
+          // A light pull to the default gap from each edge, so the corners are easy to find again.
           if (Math.abs(next.r - unit) < 12) next.r = unit;
+          if (Math.abs(width - from.w - next.r - unit) < 12) next.r = width - from.w - unit;
           if (Math.abs(next.b - unit) < 12) next.b = unit;
+          if (Math.abs(height - from.h - next.b - unit) < 12) next.b = height - from.h - unit;
         } else {
           // The edge opposite to the one being dragged stays where it is, and nothing leaves the window (the margin).
           const minW = 21 * unit;
@@ -142,14 +178,13 @@ export function attachDock(panel: HTMLElement, resized: () => void) {
         setTimeout(() => removeEventListener('click', swallow, true), 100);
         if (kind === 'move') {
           // Only the place is saved, so a dock of the default size keeps following the default.
-          const geo: Geo = { ...read(), r: Math.round(next.r), b: Math.round(next.b) };
-          if (geo.r === Math.round(unit)) delete geo.r;
-          if (geo.b === Math.round(unit)) delete geo.b;
-          write(geo);
+          write({ w: saved.w, h: saved.h, ...anchored(next, width, height, unit) });
         } else {
-          write({ r: Math.round(next.r), b: Math.round(next.b), w: Math.round(next.w), h: Math.round(next.h) });
+          write({ ...anchored(next, width, height, unit), w: Math.round(next.w), h: Math.round(next.h) });
           resized();
         }
+        // After the new place is written, so the page eases from where it held still to its new room.
+        freezePage(false);
       },
     });
     if (started) event.preventDefault();
