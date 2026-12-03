@@ -21,9 +21,9 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "daanrosendal-chats", "database_id": "782ace6a-c698-44a8-b70a-611bd8f6032d", "migrations_dir": "migrations" }
   ],
-  // Every day at 03:17 UTC: chats older than 90 days lose the columns that point to a person (src/worker/log.ts).
-  // Trial from 2026-12-01, to be removed after a few days: the model probe also runs every other hour, logged but never alerting,
+  // Every day at 20:32 UTC: chats older than 90 days lose the columns that point to a person (src/worker/log.ts).
+  // Trial from 2026-12-01, to be removed after a few days: the model probe also runs every hour, logged but never alerting,
   // to see whether Gemma is slow only at night or in every scheduled run (src/worker/index.ts).
-  "triggers": { "crons": ["17 3 * * *", "17 0-2,4-23 * * *"] },
+  "triggers": { "crons": ["32 20 * * *", "17 * * * *"] },
   "observability": { "enabled": true, "issues": { "enabled": true } }
 }

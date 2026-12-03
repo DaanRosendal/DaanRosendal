@@ -1,4 +1,4 @@
-// The daily probe (the 03:17 UTC cron): asks every model in the list for one word, through the same AI binding and the same
+// The daily probe (the 20:32 UTC cron): asks every model in the list for one word, through the same AI binding and the same
 // streaming path the chat uses. It says nothing when all is well. A model that fails, or a whole list that fails, becomes a
 // Telegram alert (see notify.ts), so a retired or no longer free model is noticed the next morning and not by a visitor.
 import { pingTelegram } from './notify';

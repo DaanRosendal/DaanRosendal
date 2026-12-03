@@ -3,6 +3,7 @@ import { Limiter } from './limiter';
 import { describePing, pingTelegram } from './notify';
 import { clearOld, describeVisit, fingerprint, readClient, saveTurn, type Outcome, type TurnRecord } from './log';
 import { runProbe } from './probe';
+import { startModel } from './start';
 import { SYSTEM_PROMPT, todayLine } from './prompt';
 
 export { Limiter };
@@ -16,7 +17,10 @@ const MAX_CHARS = { user: 800, assistant: 4000 };
 const MAX_ANSWER_TOKENS = 700;
 
 // The daily cron in wrangler.jsonc. Any other cron is the hourly probe trial.
-const DAILY_CRON = '17 3 * * *';
+const DAILY_CRON = '32 20 * * *';
+
+// How long a model may take to begin its answer before the next one is tried (healthy ones begin within 2 s).
+const FIRST_CHUNK_MS = 7_500;
 
 // Models change often, so the choice lives here. Neuron prices are per million tokens (input, output).
 // Both models think before they answer unless told not to (the thinking is not shown and would use up the answer's token limit).
@@ -305,11 +309,12 @@ async function chat(request: Request, env: Env, ctx: ExecutionContext) {
   for (const model of MODELS) {
     const began = Date.now();
     try {
-      const result = await env.AI.run(
-        model.id as keyof AiModels,
-        { messages, stream: true, max_completion_tokens: MAX_ANSWER_TOKENS, temperature: 0.3, ...model.extra } as never,
+      // Every model but the last gets only so long to begin, and then the next one is tried. The last has no limit
+      // (the browser gives up after 45 s), because nothing comes after it.
+      const result = await startModel(
+        () => env.AI.run(model.id as keyof AiModels, { messages, stream: true, max_completion_tokens: MAX_ANSWER_TOKENS, temperature: 0.3, ...model.extra } as never),
+        model === MODELS[MODELS.length - 1] ? undefined : FIRST_CHUNK_MS,
       );
-      if (!(result instanceof ReadableStream)) throw new Error('Workers AI did not return a stream');
 
       const [toVisitor, toMeter] = result.tee();
       ctx.waitUntil(
@@ -350,7 +355,7 @@ async function chat(request: Request, env: Env, ctx: ExecutionContext) {
         return reply(429, 'global');
       }
       // Anything else (a deprecated model 5028, no longer free 5035, out of capacity 3040, a server error, a stream that
-      // never came): the next model gets a go. When the last one fails too, the visitor gets the 502 below.
+      // never came or began too late): the next model gets a go. When the last one fails too, the visitor gets the 502 below.
       continue;
     }
   }
