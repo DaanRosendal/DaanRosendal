@@ -16,9 +16,6 @@ const MAX_HISTORY = 6;
 const MAX_CHARS = { user: 800, assistant: 4000 };
 const MAX_ANSWER_TOKENS = 700;
 
-// The daily cron in wrangler.jsonc. Any other cron is the hourly probe trial.
-const DAILY_CRON = '32 20 * * *';
-
 // How long a model may take to begin its answer before the next one is tried (healthy ones begin within 2 s).
 const FIRST_CHUNK_MS = 7_500;
 
@@ -374,18 +371,13 @@ export default {
     });
   },
   // The daily cron (wrangler.jsonc): chats older than 90 days lose the columns that point to a person.
-  async scheduled(controller, env, ctx) {
-    // The hourly trial cron (wrangler.jsonc) only probes the models and writes the result to the log, with no alert.
-    if (controller.cron !== DAILY_CRON) {
-      ctx.waitUntil(runProbe(env, MODELS, readStream, { alert: false }));
-      return;
-    }
+  async scheduled(_controller, env, ctx) {
     ctx.waitUntil(
       clearOld(env.DB)
         .then((conversations) => log({ outcome: 'cleared', conversations }))
         .catch((error) => logError({ outcome: 'clear_error', error: String(error).slice(0, 200) })),
     );
     // The daily probe of the models: silent when all is well, a Telegram alert when not (probe.ts).
-    ctx.waitUntil(runProbe(env, MODELS, readStream, { alert: true }));
+    ctx.waitUntil(runProbe(env, MODELS, readStream));
   },
 } satisfies ExportedHandler<Env>;

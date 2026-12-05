@@ -74,7 +74,7 @@ export function describeProbe(results: Result[]) {
   return [`<b>⚠️ Junior is degraded</b>`, `The chat still works, on ${esc(working.join(', '))}.`, ...lines].join('\n');
 }
 
-export async function runProbe(env: Env, models: readonly Model[], read: Read, { alert: sendAlert }: { alert: boolean }) {
+export async function runProbe(env: Env, models: readonly Model[], read: Read) {
   try {
     // Locally with DRY_RUN there is no model to ask.
     if (env.DRY_RUN === '1' || !env.AI) return;
@@ -89,15 +89,15 @@ export async function runProbe(env: Env, models: readonly Model[], read: Read, {
       }
       results.push(result);
     }
-    console.log(JSON.stringify({ outcome: 'probe', alert: sendAlert, results: results.map(({ id, ok, ms, problem }) => ({ id, ok, ms, problem })) }));
+    console.log(JSON.stringify({ outcome: 'probe', results: results.map(({ id, ok, ms, problem }) => ({ id, ok, ms, problem })) }));
     const alert = describeProbe(results);
-    if (alert && sendAlert) {
+    if (alert) {
       // Workers Issues records console.error, so a failed probe also shows up there.
       console.error(JSON.stringify({ outcome: 'probe_failed', failed: results.filter((result) => !result.ok).map((result) => result.id) }));
       await pingTelegram(env, alert);
     }
   } catch (error) {
     console.error(JSON.stringify({ outcome: 'probe_error', error: error instanceof Error ? error.name : 'unknown' }));
-    if (sendAlert) await pingTelegram(env, `<b>⚠️ Junior's daily probe crashed</b>\nThe probe itself failed (${esc(error instanceof Error ? error.name : 'unknown')}), so the models were not checked. See the Worker logs.`);
+    await pingTelegram(env, `<b>⚠️ Junior's daily probe crashed</b>\nThe probe itself failed (${esc(error instanceof Error ? error.name : 'unknown')}), so the models were not checked. See the Worker logs.`);
   }
 }
