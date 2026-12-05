@@ -6,7 +6,7 @@ kind: "Winter Cup, 200+ unis"
 when: "December 2021"
 stat: "Best university team in Europe"
 summary: "Founded a three-player team at Windesheim, won the University Rocketeers Winter Cup as the best university team in Europe at the time, and qualified directly for the European championship."
-order: 2
+order: 5
 date: 2021-12-05
 thumbnail: /media/rocket-league-wintercup.webp
 cardImage: /media/rocket-league-card.webp

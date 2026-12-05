@@ -21,6 +21,7 @@ const highlights = defineCollection({
     cardTitle: z.string().optional(),
     track: z.enum(['compete', 'build', 'research']),
     when: z.string(),
+    // A headline fact for the chat's site text. Not shown on the pages.
     stat: z.string(),
     summary: z.string(),
     order: z.number(),
@@ -34,6 +35,8 @@ const highlights = defineCollection({
     // A small 16:9 image for the card on the home page. Falls back to the thumbnail.
     cardImage: z.string().optional(),
     thumbnailPosition: z.string().default('center'),
+    // For a tall image: it sits at the right of the detail page, with the text around it.
+    thumbnailFloat: z.boolean().default(false),
     gallery: z
       .array(z.object({ src: z.string(), alt: z.string(), full: z.string().optional(), position: z.string().optional() }))
       .default([]),

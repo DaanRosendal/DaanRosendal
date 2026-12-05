@@ -5,7 +5,7 @@ kind: Swisscom challenge
 when: "December 2023"
 stat: "Built in 24 hours in Lausanne"
 summary: "Won Swisscom's challenge at EPFL's LauzHack hackathon with Lauzcom Assistant, a customisable chatbot built in 24 hours with Carmen Marcos."
-order: 1
+order: 2
 date: 2023-12-03
 thumbnail: /media/lauzhack/team.webp
 cardImage: /media/lauzhack/card.webp

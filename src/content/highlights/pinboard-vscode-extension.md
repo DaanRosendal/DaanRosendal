@@ -5,13 +5,14 @@ kind: "{total} downloads"
 when: "Since March 2026"
 stat: "{total} installs and downloads"
 summary: "I built a VS Code extension for pinning files and folders, born out of working in a huge monorepo at work. It has {installs} VS Code installs and {downloads} Open VSX downloads{asOf}."
-order: 3
+order: 1
 marketplace: DaanRosendal.pinboard
 installsFallback: 742
 openVsx: daanrosendal/pinboard
 downloadsFallback: 4400
 date: 2026-03-14
 thumbnail: /media/pinboard.webp
+thumbnailFloat: true
 cardImage: /media/pinboard-card.webp
 links:
   - label: Marketplace

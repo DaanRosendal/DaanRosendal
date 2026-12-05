@@ -21,8 +21,8 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const track = tracks.find((t) => t.id === entry.data.track)!;
-const { title, when, youtube, thumbnail, thumbnailAlt, thumbnailFull, gallery, galleryVideo, photoGrid, links } = entry.data;
-const { statHtml, summary, fillHtml } = await resolveHighlightText(entry);
+const { title, youtube, thumbnail, thumbnailFloat, thumbnailAlt, thumbnailFull, gallery, galleryVideo, photoGrid, links } = entry.data;
+const { summary, fillHtml } = await resolveHighlightText(entry);
 const html = fillHtml(entry.rendered?.html ?? '');
 // With a photo grid, the last paragraph moves after the links and shares a section with the photos.
 const split = photoGrid.length > 0 ? html.lastIndexOf('<p>') : -1;
@@ -42,7 +42,6 @@ const thumbnailSize = thumbnail ? await imageSize(thumbnail) : undefined;
 
   <article>
     <header class="mb-8">
-      <p class="text-sm text-gray-500 dark:text-neutral-400 mb-2"><Fragment set:html={statHtml} /> · {when}</p>
       <h1 class="text-4xl font-bold">{title}</h1>
     </header>
 
@@ -55,7 +54,8 @@ const thumbnailSize = thumbnail ? await imageSize(thumbnail) : undefined;
         <HighlightVideo youtube={youtube} thumbnail={thumbnail} title={title} />
       </div>
     ) : thumbnail && (
-      <div class="mb-8">
+      // A floated image sits at the right with the text around it. A phone has no room for that: it stays above the text.
+      <div class={thumbnailFloat ? 'mb-8 sm:float-right sm:mb-4 sm:ml-8 sm:mt-1.5 sm:w-60' : 'mb-8'}>
         <a
           href={thumbnailFull ?? thumbnail}
           data-lightbox="0"

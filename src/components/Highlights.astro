@@ -25,6 +25,10 @@ const items = await Promise.all(entries.map(async (entry, n) => {
   };
 }));
 const used = tracks.filter((t) => entries.some((e) => e.data.track === t.id));
+// The sort button is only there when it would change something: when the cards shown are not already newest first.
+const dates = items.filter((i) => i.top).map((i) => i.entry.data.date?.valueOf() ?? 0);
+const sortable = dates.some((date, i) => i > 0 && date > dates[i - 1]);
+const expandable = items.length > LIMIT;
 
 ---
 
@@ -61,17 +65,17 @@ const used = tracks.filter((t) => entries.some((e) => e.data.track === t.id));
   </div>
 
   <!-- Show all sits dead centre, like the experience section's, with the sort order at the right. -->
-  <div class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-1 @max-[19rem]:grid-cols-1 @max-[19rem]:justify-items-center">
+  <div data-footer hidden={!sortable && !expandable} class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-1 @max-[19rem]:grid-cols-1 @max-[19rem]:justify-items-center">
     <span class="@max-[19rem]:hidden"></span>
     <div class="flex justify-center">
-      {items.length > LIMIT && (
+      {expandable && (
         <button type="button" data-expand aria-expanded="false" class="chip chip-control group/expand">
           <span data-expand-label>Show all {items.length}</span>
           <ChevronDown size={13} class="transition-[rotate] duration-450 ease-[cubic-bezier(0.65,0,0.35,1)] group-aria-expanded/expand:rotate-180 motion-reduce:transition-none" />
         </button>
       )}
     </div>
-    <button type="button" data-sort aria-label="Sort order: Proudest" class="-mr-2 flex cursor-pointer items-center gap-1 justify-self-end rounded-full px-2 py-1 text-xs text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white @max-[19rem]:mr-0 @max-[19rem]:justify-self-center">
+    <button type="button" data-sort hidden={!sortable} aria-label="Sort order: Proudest" class="-mr-2 flex cursor-pointer items-center gap-1 justify-self-end rounded-full px-2 py-1 text-xs text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white @max-[19rem]:mr-0 @max-[19rem]:justify-self-center">
       <ArrowDownUp size={12} data-sort-icon class="transition-[rotate] duration-500 motion-reduce:transition-none" />
       <span data-sort-label class="min-w-[3.6rem] text-left">Proudest</span>
     </button>
@@ -89,9 +93,14 @@ const used = tracks.filter((t) => entries.some((e) => e.data.track === t.id));
     var group = Array.prototype.slice.call(root.querySelectorAll('li[data-track="' + chosen.dataset.chip + '"]'));
     root.querySelectorAll('li[data-track]').forEach(function (li) { li.hidden = group.indexOf(li) < 0 || !li.hasAttribute('data-top-in-track'); });
     var expand = root.querySelector('[data-expand]');
-    if (!expand) return;
-    expand.hidden = group.every(function (li) { return li.hasAttribute('data-top-in-track'); });
-    expand.querySelector('[data-expand-label]').textContent = 'Show all ' + group.length;
+    if (expand) {
+      expand.hidden = group.every(function (li) { return li.hasAttribute('data-top-in-track'); });
+      expand.querySelector('[data-expand-label]').textContent = 'Show all ' + group.length;
+    }
+    var shown = group.filter(function (li) { return !li.hidden; });
+    var sorter = root.querySelector('[data-sort]');
+    sorter.hidden = !shown.some(function (li, i) { return i > 0 && Number(li.dataset.date) > Number(shown[i - 1].dataset.date); });
+    root.querySelector('[data-footer]').hidden = sorter.hidden && (!expand || expand.hidden);
   })();
 </script>
 
@@ -106,6 +115,9 @@ const used = tracks.filter((t) => entries.some((e) => e.data.track === t.id));
     const expand = root.querySelector<HTMLButtonElement>('[data-expand]');
     const expandLabel = expand?.querySelector('[data-expand-label]');
     const sorter = root.querySelector<HTMLButtonElement>('[data-sort]')!;
+    const footer = root.querySelector<HTMLElement>('[data-footer]')!;
+    // The room the row under the cards takes, with its top margin.
+    const footerRoom = () => (footer.hidden ? 0 : footer.offsetHeight + parseFloat(getComputedStyle(footer).marginTop));
     let turns = 0;
     const wrap = root.querySelector<HTMLElement>('[data-wrap]')!;
     const list = wrap.querySelector('ul')!;
@@ -135,6 +147,10 @@ const used = tracks.filter((t) => entries.some((e) => e.data.track === t.id));
         expandLabel.textContent = expanded ? 'Show fewer' : `Show all ${group.length}`;
         expand.setAttribute('aria-expanded', String(expanded));
       }
+      // Where the cards shown are already newest first, both sort orders look the same.
+      const shown = cards.filter((li) => !li.hidden).sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+      sorter.hidden = !shown.some((li, i) => i > 0 && Number(li.dataset.date) > Number(shown[i - 1].dataset.date));
+      footer.hidden = sorter.hidden && (!expand || expand.hidden);
     };
 
     // Renders a change and animates from the old layout to the new one: cards that stay glide to their new spot,
@@ -151,9 +167,20 @@ const used = tracks.filter((t) => entries.some((e) => e.data.track === t.id));
       list.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       wrap.querySelectorAll('[data-ghost]').forEach((ghost) => ghost.remove());
       list.style.overflow = '';
+      root.getAnimations().forEach((a) => a.cancel());
+      const room = footerRoom();
       change();
       render();
       if (still()) return;
+
+      // When the row under the cards comes or goes, the section's own margin takes up the difference at first, so
+      // what is below slides instead of jumping.
+      const freed = room - footerRoom();
+      if (Math.abs(freed) > 0.5) {
+        const margin = parseFloat(getComputedStyle(root).marginBottom);
+        root.animate([{ marginBottom: `${margin + freed}px` }, { marginBottom: `${margin}px` }], { duration: TIME, easing: EASE });
+        if (freed < 0) footer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TIME, easing: EASE });
+      }
 
       const now = list.getBoundingClientRect();
       if (Math.abs(now.height - base.height) > 0.5) {
