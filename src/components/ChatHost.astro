@@ -277,9 +277,8 @@ import { ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maximize2, PanelRigh
     align-items: center;
     gap: 0.375rem;
     flex: none;
-    padding: 0.5rem 1.1rem;
-    /* The buttons sit as far from the top as the message field does from the bottom. */
-    min-height: 3rem;
+    /* As far from the top as from the sides, like the message field at the bottom (chat.css). */
+    padding: 1.1rem 1.1rem 0.5rem;
   }
   html[data-chat='dock'] .chat-head {
     cursor: pointer;
@@ -311,7 +310,8 @@ import { ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maximize2, PanelRigh
     color: var(--c-fg);
   }
   @media (pointer: coarse) {
-    .chip.chat-btn {
+    .chip.chat-btn,
+    .chat-head .chat-avatar {
       width: 2.25rem;
       height: 2.25rem;
     }

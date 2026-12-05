@@ -455,7 +455,8 @@
   display: flex;
   gap: 0.5rem;
   align-items: flex-end;
-  padding: 0.5rem 1.1rem;
+  /* As far from the bottom as from the sides. */
+  padding: 0.5rem 1.1rem 1.1rem;
 }
 .chat-input {
   flex: 1;
