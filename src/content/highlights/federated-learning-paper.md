@@ -1,6 +1,7 @@
 ---
-title: Published paper at IEEE Big Data 2025
+title: Published IEEE paper
 track: research
+kind: Presented in Macao
 when: "December 2025"
 stat: "My first conference presentation"
 summary: "Wrote a paper on federated learning with Dr. Ana Oprescu as part of my master's thesis at the University of Amsterdam, and presented it in Macao."

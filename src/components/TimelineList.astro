@@ -22,7 +22,7 @@ const hasOverflow = overflowItems.length > 0;
 const firstEarlier = items.findIndex((item) => item.earlier);
 ---
 
-<section id={anchorId} class="mb-10 scroll-mt-6">
+<section id={anchorId} class="mb-12 last:mb-0 scroll-mt-6">
   {anchorId && (
     // Runs while the page is still being parsed, before the first paint: when the visitor arrived through this
     // section's anchor link, mark it open, so the CSS below shows the hidden roles right away.
@@ -34,11 +34,11 @@ const firstEarlier = items.findIndex((item) => item.earlier);
       const hasContent = !!(item.description || (item.bullets && item.bullets.length > 0) || (item.links && item.links.length > 0));
       const showBar = i < visibleItems.length - 1;
       const isLastVisible = hasOverflow && i === visibleItems.length - 1;
-      const padClass = showBar || hasOverflow ? 'pb-8' : '';
+      const padClass = showBar || hasOverflow ? 'pb-5' : '';
       return (
         <>
         {i === firstEarlier && <EarlierDivider />}
-        <li class={`flex gap-4 relative isolate ${item.earlier ? 'earlier-item' : ''}`} {...(item.earlier ? { 'data-earlier': '' } : {})}>
+        <li class={`flex gap-3 sm:gap-4 relative isolate ${item.earlier ? 'earlier-item' : ''}`} {...(item.earlier ? { 'data-earlier': '' } : {})}>
           <div class="w-10 flex flex-col items-center">
             <div class="w-10 h-10 shrink-0 flex items-center justify-center overflow-hidden">
               {item.logo
@@ -54,7 +54,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
             <div
               data-exp-bar
               {...(isLastVisible ? { 'data-exp-toggle-bar': '' } : {})}
-              class={`w-px bg-gray-200 dark:bg-neutral-700 flex-1 my-1.5 ${showBar ? '' : 'invisible'}`}
+              class={`w-px bg-gray-200 dark:bg-neutral-700 flex-1 my-1 ${showBar ? '' : 'invisible'}`}
               aria-hidden="true"
             ></div>
           </div>
@@ -62,20 +62,20 @@ const firstEarlier = items.findIndex((item) => item.earlier);
             {hasContent ? (
               <details class="group">
                 <summary class="list-none cursor-pointer">
-                  <div class="h-10 flex flex-col justify-center">
-                    <div class="flex justify-between items-baseline gap-4">
-                      <span class="font-medium text-gray-900 dark:text-white flex items-center gap-1.5">
+                  <div class="min-h-10 flex flex-col justify-center">
+                    <div class="flex justify-between items-baseline gap-2 sm:gap-4">
+                      <span class="text-[0.9375rem] sm:text-base font-medium text-gray-900 dark:text-white flex items-center gap-1.5">
                         {item.titleShort ? <><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.title}</span><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.titleShort}</span></> : item.title}
                         <ChevronDown size={14} class="text-gray-300 dark:text-neutral-600 transition-transform duration-200 group-open:rotate-180 shrink-0 translate-y-px" />
                       </span>
-                      <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                      <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                         {item.datesShort
                           ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.datesShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.dates}</span></>
                           : item.dates
                         }
                       </span>
                     </div>
-                    <div class="flex justify-between items-baseline gap-4 mt-0.5">
+                    <div class="flex justify-between items-baseline gap-2 sm:gap-4 mt-0.5">
                       <span class="text-sm text-gray-600 dark:text-neutral-300">
                         {item.subtitleUrl ? (
                           <a
@@ -83,7 +83,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                             href={item.subtitleUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-block py-0.5 -my-0.5 underline decoration-dotted underline-offset-2 decoration-gray-300 dark:decoration-neutral-600 hover:text-gray-900 dark:hover:text-white hover:decoration-solid hover:decoration-gray-500 dark:hover:decoration-neutral-300 focus-visible:text-gray-900 dark:focus-visible:text-white focus-visible:decoration-solid focus-visible:decoration-gray-500 dark:focus-visible:decoration-neutral-300 transition-colors"
+                            class="inline-block py-0.5 -my-0.5 dotted-link"
                           >{item.subtitleShort
                               ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.subtitleShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.subtitle}</span></>
                               : item.subtitle
@@ -94,7 +94,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                             : item.subtitle
                         )}{item.badge && <span class="text-gray-300 dark:text-neutral-600"> · </span>}{item.badge && <span>{item.badge}</span>}
                       </span>
-                      <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                      <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                         {item.locationShort
                           ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.locationShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.location}</span></>
                           : item.location
@@ -123,19 +123,19 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                 </div>
               </details>
             ) : (
-              <div class="h-10 flex flex-col justify-center">
-                <div class="flex justify-between items-baseline gap-4">
+              <div class="min-h-10 flex flex-col justify-center">
+                <div class="flex justify-between items-baseline gap-2 sm:gap-4">
                   <span class="font-medium text-gray-900 dark:text-white">
                     {item.titleShort ? <><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.title}</span><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.titleShort}</span></> : item.title}
                   </span>
-                  <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                  <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                     {item.datesShort
                       ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.datesShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.dates}</span></>
                       : item.dates
                     }
                   </span>
                 </div>
-                <div class="flex justify-between items-baseline gap-4 mt-0.5">
+                <div class="flex justify-between items-baseline gap-2 sm:gap-4 mt-0.5">
                   <span class="text-sm text-gray-600 dark:text-neutral-300">
                     {item.subtitleUrl ? (
                       <a
@@ -143,7 +143,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                         href={item.subtitleUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-block py-0.5 -my-0.5 underline decoration-dotted underline-offset-2 decoration-gray-300 dark:decoration-neutral-600 hover:text-gray-900 dark:hover:text-white hover:decoration-solid hover:decoration-gray-500 dark:hover:decoration-neutral-300 focus-visible:text-gray-900 dark:focus-visible:text-white focus-visible:decoration-solid focus-visible:decoration-gray-500 dark:focus-visible:decoration-neutral-300 transition-colors"
+                        class="inline-block py-0.5 -my-0.5 dotted-link"
                       >{item.subtitleShort
                           ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.subtitleShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.subtitle}</span></>
                           : item.subtitle
@@ -154,7 +154,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                         : item.subtitle
                     )}{item.badge && <span class="text-gray-300 dark:text-neutral-600"> · </span>}{item.badge && <span>{item.badge}</span>}
                   </span>
-                  <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                  <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                     {item.locationShort
                       ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.locationShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.location}</span></>
                       : item.location
@@ -172,16 +172,16 @@ const firstEarlier = items.findIndex((item) => item.earlier);
   </ul>
 
   {hasOverflow && (
-    <div data-exp-overflow style="height: 0; overflow-x: visible; overflow-y: clip;">
+    <div data-exp-overflow style="height: 0; overflow-x: visible; overflow-y: clip; visibility: hidden;">
       <ul>
         {overflowItems.map((item, i) => {
           const hasContent = !!(item.description || (item.bullets && item.bullets.length > 0) || (item.links && item.links.length > 0));
           const showBar = i < overflowItems.length - 1;
-          const padClass = 'pb-8';
+          const padClass = 'pb-5';
           return (
             <>
             {i + visibleCount === firstEarlier && <EarlierDivider />}
-            <li class={`flex gap-4 relative isolate ${item.earlier ? 'earlier-item' : ''}`} {...(item.earlier ? { 'data-earlier': '' } : {})}>
+            <li class={`flex gap-3 sm:gap-4 relative isolate ${item.earlier ? 'earlier-item' : ''}`} {...(item.earlier ? { 'data-earlier': '' } : {})}>
               <div class="w-10 flex flex-col items-center">
                 <div class="w-10 h-10 shrink-0 flex items-center justify-center overflow-hidden">
                   {item.logo
@@ -196,7 +196,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                 </div>
                 <div
                   data-exp-bar
-                  class={`w-px bg-gray-200 dark:bg-neutral-700 flex-1 my-1.5 ${showBar ? '' : 'invisible'}`}
+                  class={`w-px bg-gray-200 dark:bg-neutral-700 flex-1 my-1 ${showBar ? '' : 'invisible'}`}
                   aria-hidden="true"
                 ></div>
               </div>
@@ -204,20 +204,20 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                 {hasContent ? (
                   <details class="group">
                     <summary class="list-none cursor-pointer">
-                      <div class="h-10 flex flex-col justify-center">
-                        <div class="flex justify-between items-baseline gap-4">
-                          <span class="font-medium text-gray-900 dark:text-white flex items-center gap-1.5">
+                      <div class="min-h-10 flex flex-col justify-center">
+                        <div class="flex justify-between items-baseline gap-2 sm:gap-4">
+                          <span class="text-[0.9375rem] sm:text-base font-medium text-gray-900 dark:text-white flex items-center gap-1.5">
                             {item.titleShort ? <><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.title}</span><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.titleShort}</span></> : item.title}
                             <ChevronDown size={14} class="text-gray-300 dark:text-neutral-600 transition-transform duration-200 group-open:rotate-180 shrink-0 translate-y-px" />
                           </span>
-                          <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                          <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                             {item.datesShort
                               ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.datesShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.dates}</span></>
                               : item.dates
                             }
                           </span>
                         </div>
-                        <div class="flex justify-between items-baseline gap-4 mt-0.5">
+                        <div class="flex justify-between items-baseline gap-2 sm:gap-4 mt-0.5">
                           <span class="text-sm text-gray-600 dark:text-neutral-300">
                             {item.subtitleUrl ? (
                               <a
@@ -225,7 +225,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                                 href={item.subtitleUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-block py-0.5 -my-0.5 underline decoration-dotted underline-offset-2 decoration-gray-300 dark:decoration-neutral-600 hover:text-gray-900 dark:hover:text-white hover:decoration-solid hover:decoration-gray-500 dark:hover:decoration-neutral-300 focus-visible:text-gray-900 dark:focus-visible:text-white focus-visible:decoration-solid focus-visible:decoration-gray-500 dark:focus-visible:decoration-neutral-300 transition-colors"
+                                class="inline-block py-0.5 -my-0.5 dotted-link"
                               >{item.subtitleShort
                                   ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.subtitleShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.subtitle}</span></>
                                   : item.subtitle
@@ -236,7 +236,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                                 : item.subtitle
                             )}{item.badge && <span class="text-gray-300 dark:text-neutral-600"> · </span>}{item.badge && <span>{item.badge}</span>}
                           </span>
-                          <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                          <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                             {item.locationShort
                               ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.locationShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.location}</span></>
                               : item.location
@@ -265,19 +265,19 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                     </div>
                   </details>
                 ) : (
-                  <div class="h-10 flex flex-col justify-center">
-                    <div class="flex justify-between items-baseline gap-4">
+                  <div class="min-h-10 flex flex-col justify-center">
+                    <div class="flex justify-between items-baseline gap-2 sm:gap-4">
                       <span class="font-medium text-gray-900 dark:text-white">
                         {item.titleShort ? <><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.title}</span><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.titleShort}</span></> : item.title}
                       </span>
-                      <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                      <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                         {item.datesShort
                           ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.datesShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.dates}</span></>
                           : item.dates
                         }
                       </span>
                     </div>
-                    <div class="flex justify-between items-baseline gap-4 mt-0.5">
+                    <div class="flex justify-between items-baseline gap-2 sm:gap-4 mt-0.5">
                       <span class="text-sm text-gray-600 dark:text-neutral-300">
                         {item.subtitleUrl ? (
                           <a
@@ -285,7 +285,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                             href={item.subtitleUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-block py-0.5 -my-0.5 underline decoration-dotted underline-offset-2 decoration-gray-300 dark:decoration-neutral-600 hover:text-gray-900 dark:hover:text-white hover:decoration-solid hover:decoration-gray-500 dark:hover:decoration-neutral-300 focus-visible:text-gray-900 dark:focus-visible:text-white focus-visible:decoration-solid focus-visible:decoration-gray-500 dark:focus-visible:decoration-neutral-300 transition-colors"
+                            class="inline-block py-0.5 -my-0.5 dotted-link"
                           >{item.subtitleShort
                               ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.subtitleShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.subtitle}</span></>
                               : item.subtitle
@@ -296,7 +296,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
                             : item.subtitle
                         )}{item.badge && <span class="text-gray-300 dark:text-neutral-600"> · </span>}{item.badge && <span>{item.badge}</span>}
                       </span>
-                      <span class="text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
+                      <span class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 whitespace-nowrap shrink-0">
                         {item.locationShort
                           ? <><span class={largeBreak ? 'min-[750px]:hidden' : 'sm:hidden'}>{item.locationShort}</span><span class={largeBreak ? 'hidden min-[750px]:inline' : 'hidden sm:inline'}>{item.location}</span></>
                           : item.location
@@ -315,18 +315,10 @@ const firstEarlier = items.findIndex((item) => item.earlier);
   )}
 
   {hasOverflow && (
-    <div class="flex justify-center -mt-4 py-2">
-      <button
-        data-exp-toggle
-        aria-expanded="false"
-        class="flex items-center gap-2 text-sm text-gray-500 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer"
-      >
-        <ChevronDown
-          data-exp-toggle-chevron
-          size={14}
-          class="transition-transform duration-300 shrink-0"
-        />
-        <span data-exp-toggle-label>{overflowItems.length} more</span>
+    <div class="flex justify-center -mt-1">
+      <button type="button" data-exp-toggle aria-expanded="false" class="chip chip-control">
+        <span data-exp-toggle-label>Show all {items.length}</span>
+        <ChevronDown data-exp-toggle-chevron size={13} class="shrink-0" />
       </button>
     </div>
   )}
@@ -412,55 +404,6 @@ const firstEarlier = items.findIndex((item) => item.earlier);
 
         const count = w === 0 ? 5 : 3;
         for (let i = 0; i < count; i++) spawnParticle(src, x, y, particleOptions);
-      }, w * INTERVAL_MS);
-    }
-  }
-
-  function spawnDotParticle(originX: number, originY: number) {
-    const el = document.createElement('div');
-    el.style.cssText = `
-      position: fixed;
-      left: ${originX}px;
-      top: ${originY}px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      color: #9ca3af;
-      pointer-events: none;
-      z-index: 9999;
-    `;
-    document.body.appendChild(el);
-
-    const angle = Math.random() * Math.PI * 2;
-    const dist = 50 + Math.random() * 75;
-
-    gsap.fromTo(
-      el,
-      { xPercent: -50, yPercent: -50, scale: 0.9, opacity: 0.8 },
-      {
-        x: Math.cos(angle) * dist,
-        y: Math.sin(angle) * dist,
-        scale: 0.05,
-        opacity: 0,
-        rotation: (Math.random() - 0.5) * 400,
-        duration: (0.75 + Math.random() * 0.45) * 1.5,
-        ease: 'power2.out',
-        onComplete: () => el.remove(),
-      }
-    );
-  }
-
-  function runToggleExhaust(overflowEl: HTMLElement) {
-    const WAVES = 5;
-    const INTERVAL_MS = 165;
-    for (let w = 0; w < WAVES; w++) {
-      setTimeout(() => {
-        const r = overflowEl.getBoundingClientRect();
-        const x = r.left + r.width / 2;
-        const y = r.bottom;
-        const count = w === 0 ? 5 : 3;
-        for (let i = 0; i < count; i++) spawnDotParticle(x + (Math.random() - 0.5) * r.width * 0.6, y);
       }, w * INTERVAL_MS);
     }
   }
@@ -564,11 +507,17 @@ const firstEarlier = items.findIndex((item) => item.earlier);
       gsap.killTweensOf(overflow);
       gsap.killTweensOf(chevron);
       isOpen = true;
+      // Closed rows are hidden, not just clipped: they must not take focus or sit under the next section's rows.
+      overflow.style.visibility = 'visible';
+      const still = instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const rows = overflow.querySelectorAll(':scope > ul > li:not([data-earlier-divider])');
+      gsap.killTweensOf(rows);
+      gsap.set(rows, { clearProps: 'opacity,transform' });
       btn.setAttribute('aria-expanded', 'true');
       toggleBar?.classList.remove('invisible');
-      label.textContent = 'view less';
-      if (instant) {
-        // Arriving through the resume link: show everything at once, so the page lands in one move.
+      label.textContent = 'Show fewer';
+      if (still) {
+        // Arriving through the resume link, or with reduced motion: show everything at once, so the page lands in one move.
         gsap.set(overflow, { height: 'auto', overflow: 'visible' });
         gsap.set(chevron, { rotation: 180 });
         onDone?.();
@@ -579,15 +528,16 @@ const firstEarlier = items.findIndex((item) => item.earlier);
       gsap.set(overflow, { height: 0, overflowX: 'visible', overflowY: 'clip' });
       gsap.to(overflow, {
         height: targetH,
-        duration: 0.8,
-        ease: 'power2.inOut',
+        duration: 0.5,
+        ease: 'power3.out',
         onComplete: () => {
           gsap.set(overflow, { height: 'auto', overflow: 'visible' });
           onDone?.();
         },
       });
-      gsap.to(chevron, { rotation: 180, duration: 0.3, ease: 'power2.inOut' });
-      runToggleExhaust(overflow);
+      // The same rise, one row after the other, as the highlight cards.
+      gsap.from(rows, { opacity: 0, y: 10, duration: 0.48, delay: 0.06, stagger: 0.045, ease: 'power3.out', clearProps: 'opacity,transform' });
+      gsap.to(chevron, { rotation: 180, duration: 0.45, ease: 'power2.inOut' });
     }
 
     function close() {
@@ -602,13 +552,15 @@ const firstEarlier = items.findIndex((item) => item.earlier);
       gsap.set(overflow, { height: currentH, overflowX: 'visible', overflowY: 'clip' });
       gsap.to(overflow, {
         height: 0,
-        duration: 0.6,
-        ease: 'power2.inOut',
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.45,
+        ease: 'power3.out',
         onComplete: () => {
-          if (!isOpen) setDivider(section!, false);
+          if (isOpen) return;
+          overflow.style.visibility = 'hidden';
+          setDivider(section!, false);
         },
       });
-      gsap.to(chevron, { rotation: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to(chevron, { rotation: 0, duration: 0.45, ease: 'power2.inOut' });
       label.textContent = originalLabel;
     }
 
@@ -648,7 +600,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
 
   // Visiting `#<section id>` (the resume links here) opens the hidden roles, glides to them so the
   // "Not on the resume" label and the roles below it sit in the middle of the window, and lets each role pulse
-  // once in turn, then settle into a quiet highlight that stays until "view less". On the first load the roles
+  // once in turn, then settle into a quiet highlight that stays until "Show fewer". On the first load the roles
   // are open from the first paint and the glide starts from the browser's own jump to the section, once the
   // page has settled. With reduced motion the scroll is instant.
   function revealEarlier(initial: boolean) {
@@ -714,6 +666,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
   section[data-open]:not([data-ready]) [data-exp-overflow] {
     height: auto !important;
     overflow: visible !important;
+    visibility: visible !important;
   }
 
   /* Highlight for roles left off the resume. Sits behind the row so it never shifts the layout. */
@@ -746,7 +699,7 @@ const firstEarlier = items.findIndex((item) => item.earlier);
   .earlier-item::before {
     content: '';
     position: absolute;
-    inset: -10px -12px 22px -12px;
+    inset: -6px -12px 14px -12px;
     z-index: -1;
     border-radius: 0.75rem;
     background: var(--glow-bg);

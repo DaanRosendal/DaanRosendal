@@ -1,6 +1,8 @@
 ---
 title: A bookstore app for my mother
+cardTitle: My mum's bookstore
 track: build
+kind: Inventory app
 when: "April 2020"
 stat: "Built for my mother's bookstore"
 summary: "During the pandemic my mother opened a bookstore and kept track of her stock in Word documents. So I built her a Laravel app to manage it more easily."

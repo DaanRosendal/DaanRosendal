@@ -1,6 +1,7 @@
 ---
 title: A Year at CERN
 track: research
+kind: Open data software
 when: "February 2023 - March 2024"
 stat: "Internship at CERN"
 summary: "As an intern at CERN, I built the request system that lets physicists get custom LHCb datasets, and added workflow sharing to REANA, whose poster won a Poster Award by popular vote in 2024."

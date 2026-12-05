@@ -46,12 +46,12 @@ function paint(geo: Geo) {
 
 /** The place to save for a dock at distance r from the right and b from the bottom: from the nearest side and the nearest of
  *  top and bottom. The default distance from the right and the bottom is left out, so a dock there keeps following the default. */
-function anchored(next: { r: number; b: number; w: number; h: number }, width: number, height: number, unit: number): Geo {
+function anchored(next: { r: number; b: number; w: number; h: number }, width: number, height: number, gap: number): Geo {
   const geo: Geo = {};
   if (next.r + next.w / 2 > width / 2) geo.l = Math.round(width - next.r - next.w);
-  else if (Math.round(next.r) !== Math.round(unit)) geo.r = Math.round(next.r);
+  else if (Math.round(next.r) !== Math.round(gap)) geo.r = Math.round(next.r);
   if (next.b + next.h / 2 > height / 2) geo.t = Math.round(height - next.b - next.h);
-  else if (Math.round(next.b) !== Math.round(unit)) geo.b = Math.round(next.b);
+  else if (Math.round(next.b) !== Math.round(gap)) geo.b = Math.round(next.b);
   return geo;
 }
 
@@ -145,10 +145,11 @@ export function attachDock(panel: HTMLElement, resized: () => void) {
           next.r = clamp(from.r - dx, margin, width - from.w - margin);
           next.b = clamp(from.b - dy, margin, height - from.h - margin);
           // A light pull to the default gap from each edge, so the corners are easy to find again.
-          if (Math.abs(next.r - unit) < 12) next.r = unit;
-          if (Math.abs(width - from.w - next.r - unit) < 12) next.r = width - from.w - unit;
-          if (Math.abs(next.b - unit) < 12) next.b = unit;
-          if (Math.abs(height - from.h - next.b - unit) < 12) next.b = height - from.h - unit;
+          // (The default gap is the margin, as in --dock-r and --dock-b in ChatHost.astro.)
+          if (Math.abs(next.r - margin) < 12) next.r = margin;
+          if (Math.abs(width - from.w - next.r - margin) < 12) next.r = width - from.w - margin;
+          if (Math.abs(next.b - margin) < 12) next.b = margin;
+          if (Math.abs(height - from.h - next.b - margin) < 12) next.b = height - from.h - margin;
         } else {
           // The edge opposite to the one being dragged stays where it is, and nothing leaves the window (the margin).
           const minW = 21 * unit;
@@ -178,9 +179,9 @@ export function attachDock(panel: HTMLElement, resized: () => void) {
         setTimeout(() => removeEventListener('click', swallow, true), 100);
         if (kind === 'move') {
           // Only the place is saved, so a dock of the default size keeps following the default.
-          write({ w: saved.w, h: saved.h, ...anchored(next, width, height, unit) });
+          write({ w: saved.w, h: saved.h, ...anchored(next, width, height, margin) });
         } else {
-          write({ ...anchored(next, width, height, unit), w: Math.round(next.w), h: Math.round(next.h) });
+          write({ ...anchored(next, width, height, margin), w: Math.round(next.w), h: Math.round(next.h) });
           resized();
         }
         // After the new place is written, so the page eases from where it held still to its new room.

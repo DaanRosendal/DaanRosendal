@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 import { resolveHighlightText } from '../../lib/marketplace';
 import { imageSize } from '../../lib/image';
 import { tracks } from '../../lib/highlights';
-import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
+import { ArrowLeft, ExternalLink } from '@lucide/astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('highlights');
@@ -32,12 +32,12 @@ const thumbnailSize = thumbnail ? await imageSize(thumbnail) : undefined;
 ---
 <Layout title={`${title} - Daan Rosendal`} description={summary}>
   <nav aria-label="Breadcrumb" class="mb-12 flex items-center gap-2 text-sm text-gray-600 dark:text-neutral-300">
-    <a href="/" class="inline-flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors">
+    <a href="/" class="dotted-link inline-flex items-center gap-1.5">
       <ArrowLeft size={14} />
       Home
     </a>
     <span class="text-gray-300 dark:text-neutral-600" aria-hidden="true">/</span>
-    <a href={`/${track.section}/`} class="hover:text-gray-900 dark:hover:text-white transition-colors">{track.label}</a>
+    <a href={`/#${track.section}`} class="dotted-link">{track.label}</a>
   </nav>
 
   <article>
@@ -79,7 +79,7 @@ const thumbnailSize = thumbnail ? await imageSize(thumbnail) : undefined;
       </div>
     )}
 
-    <div class="space-y-4 text-gray-700 dark:text-neutral-300 [&_a]:underline [&_a]:decoration-gray-300 [&_a]:underline-offset-2 dark:[&_a]:decoration-neutral-600 [&_a:hover]:decoration-current [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+    <div class="space-y-4 text-gray-700 dark:text-neutral-300 dotted-links [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
       <Fragment set:html={body} />
     </div>
 
@@ -91,10 +91,9 @@ const thumbnailSize = thumbnail ? await imageSize(thumbnail) : undefined;
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-gray-600 dark:text-neutral-300 hover:text-gray-900 dark:hover:text-white transition-colors"
+              class="dotted-link text-gray-600 dark:text-neutral-300"
             >
-              {link.label}
-              <ArrowUpRight size={13} />
+              {link.label}<ExternalLink size={11} class="ml-1 inline align-baseline" aria-hidden="true" />
             </a>
           </li>
         ))}
@@ -102,7 +101,7 @@ const thumbnailSize = thumbnail ? await imageSize(thumbnail) : undefined;
     )}
     {closing && (
       <section class="mt-10 space-y-6">
-        <div class="text-gray-700 dark:text-neutral-300"><Fragment set:html={closing} /></div>
+        <div class="dotted-links text-gray-700 dark:text-neutral-300"><Fragment set:html={closing} /></div>
         <HighlightPhotoGrid photos={photoGrid} start={thumbnail ? 1 : 0} />
         {!thumbnail && <PhotoViewer />}
       </section>

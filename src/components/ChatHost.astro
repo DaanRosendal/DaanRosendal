@@ -1,5 +1,5 @@
 ---
-import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maximize2, RotateCcwSquare, X } from '@lucide/astro';
+import { ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maximize2, PanelRight, RotateCcwSquare, X } from '@lucide/astro';
 ---
 
 <!-- The chat's static shell. The whole chat is driven by html[data-chat] (open, full, dock; absent means closed), which an
@@ -27,7 +27,7 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
     <h2 class="chat-title">Junior</h2>
     <button type="button" class="chat-btn chat-btn-reset" data-chat-act="reset" aria-label="Reset the chat position and size" title="Reset position and size"><RotateCcwSquare size={16} aria-hidden="true" /></button>
     <button type="button" class="chat-btn chat-btn-expand" data-chat-act="expand" aria-label="Expand the chat"><Maximize2 size={16} aria-hidden="true" /></button>
-    <button type="button" class="chat-btn chat-btn-min" data-chat-act="minimise" aria-label="Minimise the chat"><ArrowDownRight size={16} aria-hidden="true" /></button>
+    <button type="button" class="chat-btn chat-btn-min" data-chat-act="minimise" aria-label="Minimise the chat"><PanelRight size={16} aria-hidden="true" /></button>
     <button type="button" class="chat-btn" data-chat-act="close" aria-label="Close the chat"><X size={16} aria-hidden="true" /></button>
   </header>
   <div class="chat-body"></div>
@@ -144,19 +144,13 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
      are only clamped here, never rewritten: a window shrunk and enlarged again returns to the saved place. Without a saved
      size the dock is as tall as the window allows (see --dock-h-auto), so a tall window gets a taller chat. */
   html {
-    /* Where the page can slide aside (a window of 72rem and more, see 'Making room' below) the dock is the full height with the
-       same 1rem gap at the top as at the bottom, at most 64rem. On narrower windows it still overlaps the page, so it takes 86%. */
-    --dock-h-auto: clamp(26rem, 86dvh, 60rem);
+    /* The default dock fills the height, with the same 0.5rem gap at the top, bottom, and side. A var() fallback that
+       is itself a sum needs its own calc(): without the brackets the signs inside it flip. */
+    --dock-h-auto: max(26rem, 100dvh - 1rem);
     --dock-w: min(max(var(--s-w, clamp(21rem, 30vw, 23rem)), 21rem), 100% - 1rem);
     --dock-h: min(max(var(--s-h, var(--dock-h-auto)), 20rem), 100dvh - 1rem);
-    --dock-r: clamp(0.5rem, var(--s-r, calc(100% - var(--dock-w) - var(--s-l, 100% - var(--dock-w) - 1rem))), calc(100% - var(--dock-w) - 0.5rem));
-    --dock-b: clamp(0.5rem, var(--s-b, calc(100dvh - var(--dock-h) - var(--s-t, 100dvh - var(--dock-h) - 1rem))), calc(100dvh - var(--dock-h) - 0.5rem));
-  }
-
-  @media (min-width: 72rem) {
-    html {
-      --dock-h-auto: clamp(26rem, 100dvh - 2rem, 64rem);
-    }
+    --dock-r: clamp(0.5rem, var(--s-r, calc(100% - var(--dock-w) - var(--s-l, calc(100% - var(--dock-w) - 0.5rem)))), calc(100% - var(--dock-w) - 0.5rem));
+    --dock-b: clamp(0.5rem, var(--s-b, calc(100dvh - var(--dock-h) - var(--s-t, calc(100dvh - var(--dock-h) - 0.5rem)))), calc(100dvh - var(--dock-h) - 0.5rem));
   }
 
   /* Making room for the dock. The page is a centered 48rem column (this is what max-w-3xl mx-auto is on a page without the chat),
@@ -203,7 +197,7 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
   .chat-grab,
   .chat-tab,
   .chat-pill-wrap {
-    --c-ground: rgb(0 0 0 / 0.3);
+    --c-ground: rgb(0 0 0 / 0.18);
     --c-bg: #fff;
     /* Text on a --c-fg button: the window color, which --c-bg no longer is in full screen (there it is transparent). */
     --c-on-fg: #fff;
@@ -220,7 +214,7 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
     .chat-grab,
     .chat-tab,
     .chat-pill-wrap {
-      --c-ground: rgb(0 0 0 / 0.75);
+      --c-ground: rgb(0 0 0 / 0.5);
       --c-bg: #171717;
       --c-on-fg: #171717;
       --c-fg: #fff;
@@ -479,8 +473,8 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
     background: var(--c-bg);
     color: var(--c-muted);
     box-shadow:
-      0 1px 3px rgb(0 0 0 / 0.07),
-      0 8px 24px rgb(0 0 0 / 0.12);
+      0 1px 2px rgb(0 0 0 / 0.05),
+      0 4px 14px rgb(0 0 0 / 0.07);
     transition:
       border-color 0.15s,
       box-shadow 0.15s,
@@ -493,14 +487,14 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
   .chat-pill:focus-within {
     border-color: var(--c-muted);
     box-shadow:
-      0 2px 5px rgb(0 0 0 / 0.08),
-      0 14px 32px rgb(0 0 0 / 0.16);
+      0 1px 3px rgb(0 0 0 / 0.06),
+      0 8px 20px rgb(0 0 0 / 0.1);
   }
   .chat-pill:focus-within {
     border-color: var(--c-fg);
     box-shadow:
       0 0 0 3px color-mix(in srgb, var(--c-fg) 14%, transparent),
-      0 14px 32px rgb(0 0 0 / 0.16);
+      0 8px 20px rgb(0 0 0 / 0.1);
     outline: 2px solid transparent;
     outline-offset: 3px;
   }
@@ -584,8 +578,8 @@ import { ArrowDownRight, ArrowUp, ChevronLeft, ChevronRight, MessageCircle, Maxi
     background: var(--c-bg);
     color: var(--c-muted);
     box-shadow:
-      0 1px 3px rgb(0 0 0 / 0.07),
-      0 8px 24px rgb(0 0 0 / 0.12);
+      0 1px 2px rgb(0 0 0 / 0.05),
+      0 4px 14px rgb(0 0 0 / 0.07);
     cursor: pointer;
     opacity: 0;
     visibility: hidden;

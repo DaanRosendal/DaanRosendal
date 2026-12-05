@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./controls.css";
 
 @layer base {
   :not(pre) > code {

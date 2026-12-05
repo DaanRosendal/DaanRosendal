@@ -39,7 +39,7 @@ const external = !!url;
     <a
       href={url}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      class="underline decoration-dotted underline-offset-2 decoration-gray-300 dark:decoration-neutral-600 hover:text-gray-900 dark:hover:text-white hover:decoration-solid hover:decoration-gray-500 dark:hover:decoration-neutral-300 focus-visible:text-gray-900 dark:focus-visible:text-white focus-visible:decoration-solid focus-visible:decoration-gray-500 dark:focus-visible:decoration-neutral-300 transition-colors"
+      class="dotted-link"
     >{linked}{external && <ExternalLink size={11} class="ml-1 inline align-baseline" aria-hidden="true" />}</a>
   )}{after}</span>
 </li>

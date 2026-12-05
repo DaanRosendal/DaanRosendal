@@ -1,47 +1,229 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
-import HighlightCard from './HighlightCard.astro';
+import { ArrowDownUp, ChevronDown } from '@lucide/astro';
+import { tracks, highlightUrl, shortWhen } from '../lib/highlights';
+import { imageSize } from '../lib/image';
+import { resolveHighlightText } from '../lib/marketplace';
 import LiveCounts from './LiveCounts.astro';
-import { ArrowRight } from '@lucide/astro';
-import { tracks } from '../lib/highlights';
 
-// 'importance' sorts by each entry's `order` (lowest first).
-// 'date' sorts newest first by `date`, with undated entries last, falling back to `order`.
-const SORT_BY: 'importance' | 'date' = 'importance';
-
-const byImportance = (a: Entry, b: Entry) => a.data.order - b.data.order;
-const byDate = (a: Entry, b: Entry) =>
-  (b.data.date?.valueOf() ?? -Infinity) - (a.data.date?.valueOf() ?? -Infinity) || byImportance(a, b);
+// How many entries a tab shows before a visitor asks for more: the ones with the lowest `order`.
+const LIMIT = 4;
 
 type Entry = CollectionEntry<'highlights'>;
-const entries = (await getCollection('highlights')).sort(SORT_BY === 'date' ? byDate : byImportance);
+const byImportance = (a: Entry, b: Entry) => a.data.order - b.data.order;
+const entries = (await getCollection('highlights')).sort(byImportance);
+const items = await Promise.all(entries.map(async (entry, n) => {
+  const image = entry.data.cardImage ?? entry.data.thumbnail;
+  return {
+    entry,
+    top: n < LIMIT,
+    // Among the first of its own category.
+    topInTrack: entries.slice(0, n).filter((e) => e.data.track === entry.data.track).length < LIMIT,
+    caption: (await resolveHighlightText(entry)).fillHtml(entry.data.kind),
+    image,
+    size: image ? await imageSize(image) : undefined,
+  };
+}));
+const used = tracks.filter((t) => entries.some((e) => e.data.track === t.id));
 
 ---
 
-<!-- The first card of each track; the rest are on its section page, behind the "N more" link. -->
-<section class="mb-14 grid gap-8 min-[680px]:grid-cols-3 min-[680px]:gap-5" data-nosnippet>
-  {tracks.map(({ id, label, section }) => {
-    const items = entries.filter((e) => e.data.track === id);
-    return items.length > 0 && (
-      <div class="flex flex-col">
-        <h2 class="mb-3 text-center text-lg font-semibold">
-          <a href={`/${section}/`} class="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-gray-400 dark:hover:decoration-neutral-500 focus-visible:decoration-gray-400 dark:focus-visible:decoration-neutral-500">{label}</a>
-        </h2>
-        <div class="grid flex-1">
-          <HighlightCard entry={items[0]} priority compact />
-        </div>
-        {items.length > 1 && (
-          <div class="mt-3 flex justify-center">
-            <a href={`/${section}/`} class="flex items-center gap-1.5 text-sm text-gray-500 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white transition-colors">
-              {items.length - 1} more<span class="sr-only"> {label.toLowerCase()}</span>
-              <ArrowRight size={14} />
-            </a>
-          </div>
-        )}
-      </div>
-    );
-  })}
+<section class="@container mb-12" data-highlights data-nosnippet>
+  <h2 class="sr-only">Highlights</h2>
+  <!-- The padding gives the chips' shadows and glow room inside the scrolling row; the negative margins take it back. -->
+  <!-- The tabs are links, so each category has an address (/#projects). The script filters in place. -->
+  <nav class="-mx-4 -mt-3 mb-1 flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]" aria-label="Highlight categories">
+    <a href="/" data-chip="highlights" aria-current="true" class="chip aurora">Highlights</a>
+    {/* Sets Highlights apart: it is a selection, not one of the categories. */}
+    <span class="mx-1 h-4 w-px shrink-0 self-center bg-gray-300 dark:bg-neutral-700" aria-hidden="true"></span>
+    {used.map((t) => <a href={`#${t.section}`} data-chip={t.id} class="chip">{t.label}</a>)}
+  </nav>
+
+  {/* The side and top room keeps the cards' shadows from being cut off while the list is clipped; the margins take it back. */}
+  <div class="relative -mx-3" data-wrap>
+    {/* The bottom padding, taken back by the margin, keeps rising cards inside the box that is clipped while its height changes. */}
+    <ul class="relative -mt-2 -mb-3 grid grid-cols-1 content-start gap-3 px-3 pt-2 pb-3 @min-[40rem]:grid-cols-2">
+      {items.map(({ entry, top, topInTrack, caption, image, size }, n) => (
+        <li data-order={n} data-date={entry.data.date?.valueOf() ?? 0} data-track={entry.data.track} data-top={top ? '' : undefined} data-top-in-track={topInTrack ? '' : undefined} hidden={!top}>
+          <a href={highlightUrl(entry)} class="highlight-card group flex h-full items-center gap-3 @max-[21rem]:gap-2.5 rounded-xl border border-gray-200 bg-white p-2 transition-[color,background-color,border-color,box-shadow] hover:border-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400 dark:border-neutral-800 dark:bg-[#1d1d1d] dark:hover:border-neutral-600 dark:hover:bg-neutral-800">
+            {image && <img src={image} alt="" width={size?.width} height={size?.height} loading={top ? 'eager' : 'lazy'} fetchpriority={n === 0 ? 'high' : undefined} decoding="async" class="h-14 w-20 shrink-0 rounded-lg object-cover @max-[21rem]:h-12 @max-[21rem]:w-12" />}
+            <span class="min-w-0 flex-1">
+              <h3 class="truncate text-sm font-semibold leading-tight @max-[21rem]:text-[0.8125rem]">{entry.data.cardTitle ?? entry.data.title}</h3>
+              <span class="mt-1 flex items-center gap-2 text-xs whitespace-nowrap tabular-nums text-gray-500 dark:text-neutral-400">
+                <span class="truncate" set:html={caption} />
+                <span class="ml-auto pr-1">{shortWhen(entry.data.when)}</span>
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- Show all sits dead centre, like the experience section's, with the sort order at the right. -->
+  <div class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-1 @max-[19rem]:grid-cols-1 @max-[19rem]:justify-items-center">
+    <span class="@max-[19rem]:hidden"></span>
+    <div class="flex justify-center">
+      {items.length > LIMIT && (
+        <button type="button" data-expand aria-expanded="false" class="chip chip-control group/expand">
+          <span data-expand-label>Show all {items.length}</span>
+          <ChevronDown size={13} class="transition-[rotate] duration-450 ease-[cubic-bezier(0.65,0,0.35,1)] group-aria-expanded/expand:rotate-180 motion-reduce:transition-none" />
+        </button>
+      )}
+    </div>
+    <button type="button" data-sort aria-label="Sort order: Proudest" class="-mr-2 flex cursor-pointer items-center gap-1 justify-self-end rounded-full px-2 py-1 text-xs text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white @max-[19rem]:mr-0 @max-[19rem]:justify-self-center">
+      <ArrowDownUp size={12} data-sort-icon class="transition-[rotate] duration-500 motion-reduce:transition-none" />
+      <span data-sort-label class="min-w-[3.6rem] text-left">Proudest</span>
+    </button>
+  </div>
 </section>
 
-<LiveCounts />
+<!-- Runs before the first paint, so arriving at /#projects never shows the highlights first. -->
+<script is:inline>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    var chips = Array.prototype.slice.call(root.querySelectorAll('a[data-chip]'));
+    var chosen = location.hash && chips.filter(function (c) { return c.getAttribute('href') === location.hash; })[0];
+    if (!chosen) return;
+    chips.forEach(function (c) { c === chosen ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'); });
+    var group = Array.prototype.slice.call(root.querySelectorAll('li[data-track="' + chosen.dataset.chip + '"]'));
+    root.querySelectorAll('li[data-track]').forEach(function (li) { li.hidden = group.indexOf(li) < 0 || !li.hasAttribute('data-top-in-track'); });
+    var expand = root.querySelector('[data-expand]');
+    if (!expand) return;
+    expand.hidden = group.every(function (li) { return li.hasAttribute('data-top-in-track'); });
+    expand.querySelector('[data-expand-label]').textContent = 'Show all ' + group.length;
+  })();
+</script>
 
+<script>
+  const EASE = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
+  const TIME = 480;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const eager = (within: Element) => within.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decoding = 'sync'; });
+
+  document.querySelectorAll<HTMLElement>('[data-highlights]').forEach((root) => {
+    const chips = root.querySelectorAll<HTMLAnchorElement>('[data-chip]');
+    const expand = root.querySelector<HTMLButtonElement>('[data-expand]');
+    const expandLabel = expand?.querySelector('[data-expand-label]');
+    const sorter = root.querySelector<HTMLButtonElement>('[data-sort]')!;
+    let turns = 0;
+    const wrap = root.querySelector<HTMLElement>('[data-wrap]')!;
+    const list = wrap.querySelector('ul')!;
+    const cards = [...list.querySelectorAll<HTMLElement>(':scope > li')];
+    let active = 'highlights';
+    let expanded = false;
+    let newest = false;
+
+    const render = () => {
+      const overall = active === 'highlights';
+      chips.forEach((c) => (c.dataset.chip === active ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+      // Highlights picks from everything, a category from its own entries. Either shows its first few until asked.
+      const group = overall ? cards : cards.filter((li) => li.dataset.track === active);
+      const top = overall ? 'data-top' : 'data-top-in-track';
+      cards.forEach((li) => { li.hidden = !group.includes(li) || (!expanded && !li.hasAttribute(top)); });
+      // Sorting only reorders the cards. Which ones are highlights stays the same.
+      const key = (li: HTMLElement) => (newest ? -Number(li.dataset.date) : Number(li.dataset.order));
+      const sorted = [...cards].sort((a, b) => key(a) - key(b));
+      // Moving a card repaints its image, so the list is only touched when the order really changes.
+      if (sorted.some((li, i) => list.children[i] !== li)) list.append(...sorted);
+      const order = newest ? 'Newest' : 'Proudest';
+      sorter.querySelector('[data-sort-label]')!.textContent = order;
+      sorter.setAttribute('aria-label', `Sort order: ${order}`);
+      sorter.querySelector<SVGElement>('[data-sort-icon]')!.style.rotate = `${turns * 180}deg`;
+      if (expand && expandLabel) {
+        expand.hidden = group.every((li) => li.hasAttribute(top));
+        expandLabel.textContent = expanded ? 'Show fewer' : `Show all ${group.length}`;
+        expand.setAttribute('aria-expanded', String(expanded));
+      }
+    };
+
+    // Renders a change and animates from the old layout to the new one: cards that stay glide to their new spot,
+    // new ones rise in one by one, and the list's height follows, so what is below slides along.
+    const transition = (change: () => void) => {
+      // Measured before cancelling, so a click during a transition continues from what is on screen.
+      const base = list.getBoundingClientRect();
+      const before = new Map(
+        cards.filter((li) => !li.hidden).map((li) => {
+          const r = li.getBoundingClientRect();
+          return [li, { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }];
+        }),
+      );
+      list.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      wrap.querySelectorAll('[data-ghost]').forEach((ghost) => ghost.remove());
+      list.style.overflow = '';
+      change();
+      render();
+      if (still()) return;
+
+      const now = list.getBoundingClientRect();
+      if (Math.abs(now.height - base.height) > 0.5) {
+        list.style.overflow = 'clip';
+        list
+          .animate([{ height: `${base.height}px` }, { height: `${now.height}px` }], { duration: TIME, easing: EASE })
+          .finished.then(() => { list.style.overflow = ''; }, () => {});
+      }
+
+      const shown = { opacity: 1, transform: 'none' };
+      const away = { opacity: 0, transform: 'translateY(10px)' };
+      let entering = 0;
+      // New cards wait until the leaving ones have mostly faded, so two titles are never read through each other.
+      const wait = [...before.keys()].some((li) => li.hidden) ? 90 : 40;
+      [...list.children].forEach((node) => {
+        const li = node as HTMLElement;
+        if (li.hidden) return;
+        const old = before.get(li);
+        if (!old) {
+          li.animate([away, shown], { duration: TIME, delay: wait + entering++ * 45, easing: EASE, fill: 'backwards' });
+          return;
+        }
+        const r = li.getBoundingClientRect();
+        const dx = old.x - (r.left - now.left);
+        const dy = old.y - (r.top - now.top);
+        if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: TIME, easing: EASE });
+      });
+
+      // Cards that leave fade out as copies, so the real list can take its new shape at once.
+      before.forEach((old, li) => {
+        if (!li.hidden) return;
+        const ghost = document.createElement('div');
+        ghost.dataset.ghost = '';
+        ghost.inert = true;
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.style.cssText = `position:absolute;pointer-events:none;left:${old.x}px;top:${old.y}px;width:${old.w}px;height:${old.h}px`;
+        ghost.append(...li.cloneNode(true).childNodes);
+        eager(ghost);
+        // Behind the list: a card that moves into a leaving one's place covers it.
+        wrap.prepend(ghost);
+        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'linear', fill: 'forwards' }).finished.then(() => ghost.remove(), () => {});
+      });
+    };
+
+    const select = (id: string) => transition(() => { active = id; expanded = false; });
+    const fromHash = () => [...chips].find((c) => c.getAttribute('href') === location.hash)?.dataset.chip;
+    chips.forEach((c) => c.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // Replaced, not pushed: Back leaves the page instead of stepping through the tabs.
+      history.replaceState(history.state, '', c.hash || location.pathname + location.search);
+      select(c.dataset.chip!);
+    }));
+    // A link to /#projects followed while already on this page, for example from the chat.
+    addEventListener('hashchange', () => {
+      const next = location.hash ? fromHash() : 'highlights';
+      if (next && next !== active) select(next);
+    });
+    // The hidden cards' images are lazy. Fetch them once a visitor reaches for the section, so no card arrives blank.
+    const warm = () => eager(list);
+    ['pointerenter', 'touchstart', 'focusin'].forEach((type) => root.addEventListener(type, warm, { once: true, passive: true }));
+    const arrived = fromHash();
+    if (arrived) {
+      active = arrived;
+      render();
+      warm();
+    }
+    expand?.addEventListener('click', () => transition(() => { expanded = !expanded; }));
+    sorter.addEventListener('click', () => { turns++; transition(() => { newest = !newest; }); });
+  });
+</script>
+
+{entries.some((e) => e.data.marketplace || e.data.openVsx) && <LiveCounts />}

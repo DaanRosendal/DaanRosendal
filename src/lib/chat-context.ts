@@ -27,14 +27,14 @@ const plain = (markdown: string) =>
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-// Every page the chat may link to: the home page, the three section indexes, and each highlight's detail page.
+// Every page the chat may link to: the home page, its three category tabs, and each highlight's detail page.
 export async function sitePages() {
   const entries = (await getCollection('highlights')).sort((a, b) => a.data.order - b.data.order);
   return [
     { path: '/', title: 'Home: experience, education, and highlights' },
     { path: '/#earlier-experience', title: 'Home, earlier experience' },
     { path: '/privacy/', title: 'Privacy: what the chat with Junior saves' },
-    ...tracks.map((track) => ({ path: `/${track.section}/`, title: track.label })),
+    ...tracks.map((track) => ({ path: `/#${track.section}`, title: `Home, ${track.label.toLowerCase()}` })),
     ...entries.map((entry) => ({ path: highlightUrl(entry), title: entry.data.title })),
   ];
 }

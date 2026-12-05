@@ -1,6 +1,7 @@
 ---
 title: Pinboard for VS Code
 track: build
+kind: "{total} downloads"
 when: "Since March 2026"
 stat: "{total} installs and downloads"
 summary: "I built a VS Code extension for pinning files and folders, born out of working in a huge monorepo at work. It has {installs} VS Code installs and {downloads} Open VSX downloads{asOf}."

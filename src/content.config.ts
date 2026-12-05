@@ -15,6 +15,10 @@ const highlights = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/highlights' }),
   schema: z.object({
     title: z.string(),
+    // The home page card's caption, such as "Swisscom challenge" or "Inventory app". May use the live count placeholders ({total}, ...).
+    kind: z.string(),
+    // A shorter title for the home page card, which has room for one line.
+    cardTitle: z.string().optional(),
     track: z.enum(['compete', 'build', 'research']),
     when: z.string(),
     stat: z.string(),

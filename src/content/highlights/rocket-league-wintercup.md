@@ -1,6 +1,8 @@
 ---
 title: Rocket League European University Champions
+cardTitle: Rocket League EU Champions
 track: compete
+kind: "Winter Cup, 200+ unis"
 when: "December 2021"
 stat: "Best university team in Europe"
 summary: "Founded a three-player team at Windesheim, won the University Rocketeers Winter Cup as the best university team in Europe at the time, and qualified directly for the European championship."

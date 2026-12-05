@@ -51,7 +51,7 @@ function showTip(node: HTMLElement) {
 
 const hideTip = () => { tip.hidden = true; };
 
-// A number that came from a live request gets a dotted underline and the tooltip, on hover and on keyboard focus.
+// A number that came from a live request gets the tooltip, on hover and on keyboard focus. No underline: it is not a link.
 function markLive(node: HTMLElement, key: string) {
   if (!NOTES[key]) return;
   if (!tip.isConnected) {
@@ -90,7 +90,8 @@ async function update(nodes: HTMLElement[]) {
     if (key === 'asOf') node.classList.toggle('invisible', !isLive);
     else if (values[key]) {
       node.textContent = values[key];
-      markLive(node, key);
+      // Inside a link (a home page card) the number only updates: a link cannot hold a second focus stop.
+      if (!node.closest('a')) markLive(node, key);
     }
   }
 }
