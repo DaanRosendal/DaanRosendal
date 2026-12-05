@@ -107,6 +107,7 @@ const expandable = items.length > LIMIT;
 <script>
   const EASE = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
   const TIME = 480;
+  const FADE = 120;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const eager = (within: Element) => within.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decoding = 'sync'; });
 
@@ -144,13 +145,41 @@ const expandable = items.length > LIMIT;
       sorter.querySelector<SVGElement>('[data-sort-icon]')!.style.rotate = `${turns * 180}deg`;
       if (expand && expandLabel) {
         expand.hidden = group.every((li) => li.hasAttribute(top));
-        expandLabel.textContent = expanded ? 'Show fewer' : `Show all ${group.length}`;
+        // A button on its way out keeps its words.
+        if (!expand.hidden) expandLabel.textContent = expanded ? 'Show fewer' : `Show all ${group.length}`;
         expand.setAttribute('aria-expanded', String(expanded));
       }
       // Where the cards shown are already newest first, both sort orders look the same.
       const shown = cards.filter((li) => !li.hidden).sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
       sorter.hidden = !shown.some((li, i) => i > 0 && Number(li.dataset.date) > Number(shown[i - 1].dataset.date));
       footer.hidden = sorter.hidden && (!expand || expand.hidden);
+    };
+
+    // Stand-ins for what is leaving. They sit in the wrap, behind the list, so a card that moves into their place covers them.
+    const ghosts = new Map<HTMLElement, HTMLElement | undefined>();
+    const dismiss = (ghost: HTMLElement) => {
+      if (!ghosts.has(ghost)) return;
+      // A card gets its contents back.
+      ghosts.get(ghost)?.append(...ghost.childNodes);
+      ghosts.delete(ghost);
+      ghost.remove();
+    };
+    type Box = { x: number; y: number; w: number; h: number };
+    const fadeOut = (box: Box, content: Node[], owner?: HTMLElement, like?: Element) => {
+      const ghost = document.createElement('div');
+      if (like) ghost.className = like.className;
+      ghost.inert = true;
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.cssText = `position:absolute;pointer-events:none;margin:0;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
+      ghost.append(...content);
+      ghosts.set(ghost, owner);
+      wrap.prepend(ghost);
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, easing: 'linear', fill: 'forwards' }).finished.then(() => dismiss(ghost), () => {});
+    };
+    const buttons = () => [expand, sorter].filter((b): b is HTMLButtonElement => !!b);
+    const place = (el: Element, base: DOMRect): Box => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
     };
 
     // Renders a change and animates from the old layout to the new one: cards that stay glide to their new spot,
@@ -165,10 +194,12 @@ const expandable = items.length > LIMIT;
         }),
       );
       list.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-      wrap.querySelectorAll('[data-ghost]').forEach((ghost) => ghost.remove());
+      [...ghosts.keys()].forEach(dismiss);
       list.style.overflow = '';
       root.getAnimations().forEach((a) => a.cancel());
       const room = footerRoom();
+      const frame = wrap.getBoundingClientRect();
+      const had = buttons().map((b) => (b.offsetParent ? place(b, frame) : undefined));
       change();
       render();
       if (still()) return;
@@ -179,7 +210,6 @@ const expandable = items.length > LIMIT;
       if (Math.abs(freed) > 0.5) {
         const margin = parseFloat(getComputedStyle(root).marginBottom);
         root.animate([{ marginBottom: `${margin + freed}px` }, { marginBottom: `${margin}px` }], { duration: TIME, easing: EASE });
-        if (freed < 0) footer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TIME, easing: EASE });
       }
 
       const now = list.getBoundingClientRect();
@@ -193,8 +223,8 @@ const expandable = items.length > LIMIT;
       const shown = { opacity: 1, transform: 'none' };
       const away = { opacity: 0, transform: 'translateY(10px)' };
       let entering = 0;
-      // New cards wait until the leaving ones have mostly faded, so two titles are never read through each other.
-      const wait = [...before.keys()].some((li) => li.hidden) ? 90 : 40;
+      // New cards wait until the leaving ones have faded, so two titles are never read through each other.
+      const wait = [...before.keys()].some((li) => li.hidden) ? FADE : 40;
       [...list.children].forEach((node) => {
         const li = node as HTMLElement;
         if (li.hidden) return;
@@ -209,19 +239,17 @@ const expandable = items.length > LIMIT;
         if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: TIME, easing: EASE });
       });
 
-      // Cards that leave fade out as copies, so the real list can take its new shape at once.
+      // A card that leaves lends its contents to a stand-in that fades out where the card was, so the list can take its
+      // new shape at once. The contents move, they are not copied: a copied image is blank for its first frame.
       before.forEach((old, li) => {
-        if (!li.hidden) return;
-        const ghost = document.createElement('div');
-        ghost.dataset.ghost = '';
-        ghost.inert = true;
-        ghost.setAttribute('aria-hidden', 'true');
-        ghost.style.cssText = `position:absolute;pointer-events:none;left:${old.x}px;top:${old.y}px;width:${old.w}px;height:${old.h}px`;
-        ghost.append(...li.cloneNode(true).childNodes);
-        eager(ghost);
-        // Behind the list: a card that moves into a leaving one's place covers it.
-        wrap.prepend(ghost);
-        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'linear', fill: 'forwards' }).finished.then(() => ghost.remove(), () => {});
+        if (li.hidden) fadeOut(old, [...li.childNodes], li);
+      });
+
+      // The buttons under the cards fade too: out as a copy, in once the leaving cards are gone.
+      buttons().forEach((button, i) => {
+        const old = had[i];
+        if (old && !button.offsetParent) fadeOut(old, [...button.cloneNode(true).childNodes], undefined, button);
+        else if (!old && button.offsetParent) button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TIME, delay: wait, easing: EASE, fill: 'backwards' });
       });
     };
 

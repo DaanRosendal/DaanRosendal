@@ -21,7 +21,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const track = tracks.find((t) => t.id === entry.data.track)!;
-const { title, youtube, thumbnail, thumbnailFloat, thumbnailAlt, thumbnailFull, gallery, galleryVideo, photoGrid, links } = entry.data;
+const { title, when, youtube, thumbnail, thumbnailFloat, thumbnailAlt, thumbnailFull, gallery, galleryVideo, photoGrid, links } = entry.data;
 const { summary, fillHtml } = await resolveHighlightText(entry);
 const html = fillHtml(entry.rendered?.html ?? '');
 // With a photo grid, the last paragraph moves after the links and shares a section with the photos.
@@ -42,6 +42,7 @@ const thumbnailSize = thumbnail ? await imageSize(thumbnail) : undefined;
 
   <article>
     <header class="mb-8">
+      <p class="text-sm text-gray-500 dark:text-neutral-400 mb-2">{when}</p>
       <h1 class="text-4xl font-bold">{title}</h1>
     </header>
 

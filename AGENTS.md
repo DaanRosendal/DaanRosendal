@@ -140,7 +140,7 @@ npm run build && npx wrangler dev   # Run the site and the chat Worker locally o
 - **Dotted underline means a link** (an `href`). Buttons that act on the page never get one: use a chip, or an icon with text and a hover fill. The home page tabs are links styled as chips, without it. Every other text link on every page uses `dotted-link` (or `dotted-links` on a block of text) from `src/styles/controls.css`, with the `ExternalLink` icon on link rows that leave the page.
 - **Two kinds of button:** a `chip` for the main action under or above a list (also the round ones: the 404's photo button and the chat header's buttons), and a quiet icon-and-text button with a hover fill for secondary ones (sort). Photo and video controls sit on the image itself.
 - **Page media** (screenshots, videos, and photo tiles) is framed with `rounded-xl border border-gray-200 dark:border-neutral-700`.
-- **Detail pages** start with the title, with no line above it. A tall lead image can sit at the right with the text around it (`thumbnailFloat` in the entry, from 640px up).
+- **Detail pages** have one line above the title: the entry's `when`, nothing else. A tall lead image can sit at the right with the text around it (`thumbnailFloat` in the entry, from 640px up).
 - **Icons**: `@lucide/astro` for UI icons. Brand icons (GitHub, LinkedIn) must be inline SVGs with `fill="currentColor"` - Lucide removed brand logos due to trademark concerns.
 
 ## Home page highlights and controls
