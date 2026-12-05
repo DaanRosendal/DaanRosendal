@@ -504,15 +504,14 @@
   opacity: 0.5;
   cursor: default;
 }
-/* Not tied to the mode: in the narrow dock the formula gives 1.1rem anyway, and the text can then follow the window's width
-   smoothly while it resizes. */
+/* The header, the log, and the form share one column, so the avatar, the buttons, the messages, and the message field line
+   up at both sides. Not tied to the mode: in the narrow dock the formula gives 1.1rem anyway, and the text can then follow
+   the window's width smoothly while it resizes. */
+html[data-chat] .chat-head,
 .chat-log,
 .chat-form,
 .chat-turnstile {
   padding-inline: max(1.1rem, calc((100% - 46rem) / 2));
-}
-html[data-chat] .chat-head {
-  padding-inline: max(1.1rem, calc((100% - 46rem) / 2 - 0.5rem)) max(0.5rem, calc((100% - 46rem) / 2 - 0.5rem));
 }
 html[data-chat='full'] .chat-input {
   background: var(--c-bg-field, transparent);
@@ -802,7 +801,6 @@ html[data-chat='full'] .chat-input {
     cursor: grab;
     touch-action: none;
     user-select: none;
-    padding-right: 1.1rem;
   }
   html[data-chat='dock'] .chat-h {
     display: block;
@@ -810,9 +808,10 @@ html[data-chat='full'] .chat-input {
     z-index: 3;
     touch-action: none;
   }
-  /* Keeps the log's scrollbar off the right edge handle. */
+  /* Keeps the log's scrollbar off the right edge handle, without moving the messages off the column. */
   html[data-chat='dock'] .chat-log {
     margin-right: 0.5rem;
+    padding-right: max(0.6rem, calc((100% - 46rem) / 2 - 0.5rem));
   }
   /* Two layers with the window's exact box (the same variables): the frame of outer handles above it, the ground shadow below it. */
   html[data-chat='dock'] .chat-grab,

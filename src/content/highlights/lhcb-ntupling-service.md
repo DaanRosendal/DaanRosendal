@@ -42,7 +42,7 @@ links:
     url: https://gitlab.cern.ch/lhcb-dpa/wp6-analysis-preservation-and-open-data/lhcb-ntuple-wizard-frontend
 ---
 
-I spent just over a year at CERN, the European Organisation for Nuclear Research, as an intern in the Open Data team. My office was in building 28, 50 metres from the Antimatter Factory. Fun fact: every day on my walk to lunch at Restaurant 2, I crossed the border from France into Switzerland.
+I spent just over a year at CERN, the European Organisation for Nuclear Research, as an intern in the Open Data team from February 2023 to March 2024. My office was in building 28, 50 metres from the Antimatter Factory. Fun fact: every day on my walk to lunch at Restaurant 2, I crossed the border from France into Switzerland.
 
 The LHCb Ntupling Service lets physicists all over the world request custom, filtered datasets (called ntuples) from LHCb, one of the experiments at the Large Hadron Collider. They can download them without any experiment software, and the service gives them access to 55 petabytes of data. I built the request system around it, and I packaged its filtering feature, the Ntuple Wizard, as an npm package that other tools can reuse. The service was presented at the <a href="https://indico.cern.ch/event/1338689/" target="_blank" rel="noopener noreferrer">2024 Conference on Computing in High Energy and Nuclear Physics</a>. I am also a co-author of the paper describing it, "LHCb Open Data Ntupling Service: On-demand production and publishing of custom LHCb Open Data", published in EPJ Web of Conferences in 2025.
 
